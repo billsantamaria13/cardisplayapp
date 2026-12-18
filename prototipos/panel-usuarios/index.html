@@ -4,166 +4,183 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel de usuarios</title>
-<meta name="claude:search" content="Prototipo de panel de administración para llevar el orden de usuarios y sus planes de suscripción, sin cobros. Se buscan y filtran usuarios, se crean y editan, se renuevan sus planes y se ven métricas de activos, vencidos y altas por mes. Diseño en blanco y negro con un campo verde menta, parecido a un CRM o back office sencillo.">
+<meta name="claude:search" content="Prototipo del panel de administración de CarDisplayApp para llevar el orden de usuarios, sus planes y el usuario de su lista M3U, sin cobros. Se ven los usuarios activos con su fecha de vencimiento, se buscan, crean, editan y renuevan usuarios y planes, y se ven métricas de activos, vencidos y altas por mes. Diseño oscuro azul marino con acentos cian neón, como un back office o CRM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e3e3e3,#262626);--soft:light-dark(#f5f5f5,#161616);--mint:#b8f5d0;--field:light-dark(#b8f5d0,#000);--fink:light-dark(#0b0b0b,#b8f5d0);--warn:light-dark(#9a5b00,#ffc46b);--bad:light-dark(#c01818,#ff7a7a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#030b1e;--panel:#0a1a36;--panel2:#0d2147;--line:#1a3360;--ink:#f2f7ff;--mute:#8ea4c8;--cyan:#00d8fb;--blue:#1e7fe0;--glow:0 0 0 1px #1e7fe055,0 0 18px #00d8fb22;--warn:#ffc04d;--bad:#ff6b7a;--ok:#00d8fb}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
-h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px;font-weight:500}
-.pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+body{background:radial-gradient(1200px 500px at 50% -10%,#0c2350 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.num{font-family:"Exo 2",Inter,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h2{font-size:22px}h3{font-size:15px;font-weight:600;color:var(--mute)}
+.pad{padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:12px}
-header h1{font-size:22px;margin-right:auto}
-nav{display:flex;gap:4px}
-nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
-nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:#030b1ee6;backdrop-filter:blur(8px);z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand img{height:46px;width:auto;border-radius:8px}
+.brand h1{font-size:22px;font-style:italic;font-weight:800;letter-spacing:.2px}
+.brand h1 span{color:var(--cyan)}
+.brand small{display:block;color:var(--mute);font-size:13px;font-family:Inter,sans-serif;font-style:normal;font-weight:500}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--mute);text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;border:1px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);background:var(--blue);box-shadow:0 0 16px #1e7fe088}
 .note{font-size:13px;color:var(--mute)}
 section[hidden]{display:none}
-button,.btn{font:inherit;font-weight:500;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--ink);color:var(--bg)}
-button.ghost{border-color:var(--line)}
-button.small{min-height:36px;padding:0 12px;font-size:14px}
-button.danger{border-color:var(--bad);color:var(--bad)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #2fbf71;outline-offset:2px}
-input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
-textarea{min-height:80px;resize:vertical}
-label{display:grid;gap:4px;font-size:14px;font-weight:500}
+section{padding-block:20px 40px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+button{font:inherit;font-weight:500;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.pri{background:linear-gradient(180deg,#2b8ff0,#1565c8);border-color:#2b8ff0;box-shadow:0 0 14px #1e7fe066}
+button.small{min-height:34px;padding:0 11px;font-size:13px}
+button.danger{border-color:var(--bad);color:var(--bad);background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#061331;color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+label{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;box-shadow:var(--glow)}
 
 /* Resumen */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
-.field{background:var(--field);color:var(--fink);padding:clamp(28px,4vw,56px) max(4vw,16px);display:flex;flex-direction:column;gap:28px;justify-content:center}
-.field .num{font-size:clamp(72px,12vw,148px)}
-.field p{margin:0;font-size:18px}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid currentColor;padding-top:20px}
-.trio .num{font-size:clamp(28px,4vw,40px)}
-.trio span{font-size:14px}
-.charts{padding:clamp(28px,4vw,56px) max(4vw,16px);display:grid;gap:36px;align-content:center}
-.bars{display:grid;gap:10px;margin-top:14px}
-.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:14px}
-.bar i{display:block;height:22px;background:var(--ink);border-radius:4px}
-.bar b{text-align:right;font-weight:600}
-.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:150px;margin-top:14px}
-.cols div{display:grid;gap:6px;justify-items:center;align-content:end;height:100%;font-size:13px}
-.cols i{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}
-.cols .now i{background:#2fbf71}
-.soon{padding-block:clamp(28px,4vw,56px)}
-.soon ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.soon li{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:6px}
-.soon li .row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{padding:12px 14px;display:grid;gap:2px}
+.stat .num{font-size:28px}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.hi .num{color:var(--cyan);text-shadow:0 0 14px #00d8fb66}
+.stat.w .num{color:var(--warn)}.stat.b .num{color:var(--bad)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.duo>div{padding:14px 16px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:6em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-size:13px}
+.bar i{display:block;height:12px;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:6px;box-shadow:0 0 10px #00d8fb55}
+.bar b{text-align:right}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;margin-top:10px}
+.cols div{display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--mute)}
+.cols b{color:var(--ink)}
+.cols i{display:block;width:70%;background:linear-gradient(0deg,var(--blue),#3aa0ff);border-radius:4px 4px 0 0;min-height:2px}
+.cols .now i{background:linear-gradient(0deg,var(--blue),var(--cyan));box-shadow:0 0 12px #00d8fb77}
+.soon{margin-top:12px;padding:6px 0}
+.soon h3{padding:8px 16px 4px}
+.li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.li strong{min-width:9em}
+.li .sp{margin-left:auto;display:flex;gap:6px}
 
-/* Usuarios */
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding-block:24px 16px}
-.tools .q{flex:1 1 240px}
+/* tablas */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.tools .q{flex:1 1 220px}
 .tools select{width:auto}
 .tbl{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font-size:13px;color:var(--mute);font-weight:500}
-td small{display:block;color:var(--mute);font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:500;background:#081633}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#0f2550}
+td small{display:block;color:var(--mute);font-size:12px}
 td.acts{text-align:right;white-space:nowrap}
 td.acts button{margin-left:6px}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid currentColor}
-.st-activo{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+.m3u{display:inline-flex;align-items:center;gap:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--cyan);background:#00d8fb14;border:1px solid #00d8fb44;padding:2px 8px;border-radius:6px}
+.m3u.none{color:var(--mute);background:none;border-style:dashed;font-family:inherit;font-size:13px}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.st-activo{color:var(--cyan);background:#00d8fb14}
 .st-porvencer{color:var(--warn)}
 .st-vencido{color:var(--bad)}
 .st-pausado{color:var(--mute)}
-.empty{padding:40px 0;text-align:center;color:var(--mute)}
-.count{padding-block:12px 40px}
+.left{display:grid;gap:4px;min-width:110px}
+.left i{display:block;height:5px;border-radius:3px;background:var(--cyan);box-shadow:0 0 8px #00d8fb88}
+.left i.w{background:var(--warn);box-shadow:none}
+.empty{padding:28px 0;text-align:center;color:var(--mute)}
+.count{margin-top:10px}
 
 /* Planes */
-.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding-block:24px 40px}
-.plan{border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:10px}
-.plan .num{font-size:44px}
-.plan .row{display:flex;gap:8px;flex-wrap:wrap}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.plan{padding:12px 14px;display:grid;gap:4px}
+.plan .num{font-size:24px;color:var(--cyan)}
+.plan .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 
-dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100% - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.35)}
-dialog::backdrop{background:rgb(0 0 0/.45)}
-dialog form{padding:24px;display:grid;gap:14px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(540px,calc(100% - 32px));background:var(--panel);color:var(--ink);box-shadow:0 0 40px #1e7fe044,0 20px 60px #000a}
+dialog::backdrop{background:#000a}
+dialog form{padding:20px;display:grid;gap:12px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.dlg-foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.dlg-foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px}
 .dlg-foot .del{margin-right:auto}
 .err{color:var(--bad);font-size:14px;margin:0}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--blue);box-shadow:0 0 18px #1e7fe066;padding:8px 10px 8px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px)}
 #toast[hidden]{display:none}
-#toast button{border-color:var(--bg);background:transparent;color:var(--bg);min-height:36px}
 
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.acts{text-align:start}.stack td.acts button{margin:6px 6px 0 0}}
-@media(prefers-reduced-motion:no-preference){button,nav a{transition:background .15s,color .15s}}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand img{height:38px}.g2{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:6px 12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:1px 0;line-height:1.35;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}.stack td.acts{text-align:start}.stack td.acts button{margin:4px 6px 0 0}.stack td.empty{padding-inline-start:0}}
+@media(prefers-reduced-motion:no-preference){button,nav a,tbody tr{transition:background .15s,border-color .15s,color .15s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="pad">
   <div class="wrap">
-    <h1>Panel de usuarios</h1>
+    <div class="brand">
+      <img src="logo-mini.jpg" alt="Logo de CarDisplayApp">
+      <h1>CarDisplay<span>App</span><small>Panel de usuarios</small></h1>
+    </div>
     <nav>
       <a href="#resumen" data-v="resumen">Resumen</a>
+      <a href="#activos" data-v="activos">Activos</a>
       <a href="#usuarios" data-v="usuarios">Usuarios</a>
       <a href="#planes" data-v="planes">Planes</a>
     </nav>
   </div>
 </header>
 
-<main>
+<main class="pad"><div class="wrap">
   <section id="v-resumen">
-    <div class="hero">
-      <div class="field">
-        <div>
-          <div class="num" id="m-act">0</div>
-          <p>usuarios con plan activo</p>
-        </div>
-        <div class="trio">
-          <div><div class="num" id="m-soon">0</div><span>vencen en 7 días</span></div>
-          <div><div class="num" id="m-exp">0</div><span>vencidos</span></div>
-          <div><div class="num" id="m-pau">0</div><span>pausados</span></div>
-        </div>
-      </div>
-      <div class="charts">
-        <div><h3>Usuarios activos por plan</h3><div class="bars" id="c-plan"></div></div>
-        <div><h3>Altas por mes</h3><div class="cols" id="c-mes"></div></div>
-      </div>
+    <div class="stats">
+      <div class="card stat hi"><div class="num" id="m-act">0</div><span>usuarios activos</span></div>
+      <div class="card stat w"><div class="num" id="m-soon">0</div><span>vencen en 7 días</span></div>
+      <div class="card stat b"><div class="num" id="m-exp">0</div><span>vencidos</span></div>
+      <div class="card stat"><div class="num" id="m-pau">0</div><span>pausados</span></div>
     </div>
-    <div class="soon pad"><div class="wrap">
-      <h2>Vencen en los próximos 14 días</h2>
-      <ul id="soon"></ul>
-      <p class="note">Prototipo con datos de ejemplo. Los cambios se guardan solo en este navegador.</p>
-    </div></div>
+    <div class="duo">
+      <div class="card"><h3>Activos por plan</h3><div class="bars" id="c-plan"></div></div>
+      <div class="card"><h3>Altas por mes</h3><div class="cols" id="c-mes"></div></div>
+    </div>
+    <div class="card soon"><h3>Vencen en los próximos 14 días</h3><div id="soon"></div></div>
+    <p class="note">Prototipo con datos de ejemplo. Los cambios se guardan solo en este navegador.</p>
+  </section>
+
+  <section id="v-activos" hidden>
+    <div class="head"><h2>Usuarios activos</h2><span class="note" id="a-cnt"></span></div>
+    <div class="tools">
+      <label class="q">Buscar<input id="aq" type="search" placeholder="Nombre o usuario M3U"></label>
+    </div>
+    <div class="card tbl"><table class="stack" id="alist">
+      <thead><tr><th>Usuario</th><th>Usuario M3U</th><th>Plan</th><th>Vence</th><th>Quedan</th><th></th></tr></thead>
+      <tbody id="arows"></tbody>
+    </table></div>
+    <p class="note count">Solo se muestra y guarda el usuario de la lista M3U, nunca la contraseña ni la URL completa.</p>
   </section>
 
   <section id="v-usuarios" hidden>
-    <div class="pad"><div class="wrap">
-      <div class="tools">
-        <label class="q">Buscar<input id="q" type="search" placeholder="Nombre, email o teléfono"></label>
-        <label>Plan<select id="fp"></select></label>
-        <label>Estado<select id="fs">
-          <option value="">Todos</option><option value="activo">Activo</option><option value="porvencer">Por vencer</option><option value="vencido">Vencido</option><option value="pausado">Pausado</option>
-        </select></label>
-        <button class="pri" id="add">Nuevo usuario</button>
-        <button class="ghost" id="csv">Copiar CSV</button>
-      </div>
-      <div class="tbl"><table class="stack" id="list">
-        <thead><tr><th>Usuario</th><th>Teléfono</th><th>Plan</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table></div>
-      <p class="count note" id="cnt"></p>
-    </div></div>
+    <div class="tools">
+      <label class="q">Buscar<input id="q" type="search" placeholder="Nombre, email, teléfono o usuario M3U"></label>
+      <label>Plan<select id="fp"></select></label>
+      <label>Estado<select id="fs">
+        <option value="">Todos</option><option value="activo">Activo</option><option value="porvencer">Por vencer</option><option value="vencido">Vencido</option><option value="pausado">Pausado</option>
+      </select></label>
+      <button class="pri" id="add">Nuevo usuario</button>
+      <button id="csv">Copiar CSV</button>
+    </div>
+    <div class="card tbl"><table class="stack" id="list">
+      <thead><tr><th>Usuario</th><th>Usuario M3U</th><th>Plan</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="count note" id="cnt"></p>
   </section>
 
   <section id="v-planes" hidden>
-    <div class="pad"><div class="wrap">
-      <div class="tools"><h2 style="margin-right:auto">Planes</h2><button class="pri" id="addp">Nuevo plan</button></div>
-      <div class="plans" id="plans"></div>
-    </div></div>
+    <div class="head"><h2>Planes</h2><button class="pri" id="addp">Nuevo plan</button></div>
+    <div class="plans" id="plans"></div>
   </section>
-</main>
+</div></main>
 
 <dialog id="du"><form id="fu" method="dialog">
   <h2 id="du-t">Nuevo usuario</h2>
@@ -172,6 +189,7 @@ dialog form{padding:24px;display:grid;gap:14px}
     <label>Email<input id="u-email" type="email"></label>
     <label>Teléfono<input id="u-phone" type="tel"></label>
   </div>
+  <label>Usuario M3U<input id="u-m3u" autocomplete="off" spellcheck="false" placeholder="Solo el usuario, sin contraseña"></label>
   <div class="g2">
     <label>Plan<select id="u-plan"></select></label>
     <label>Estado<select id="u-paused"><option value="0">En curso</option><option value="1">Pausado</option></select></label>
@@ -184,7 +202,7 @@ dialog form{padding:24px;display:grid;gap:14px}
   <p class="err" id="u-err" hidden></p>
   <div class="dlg-foot">
     <button type="button" class="danger del" id="u-del">Eliminar</button>
-    <button type="button" class="ghost" data-close>Cancelar</button>
+    <button type="button" data-close>Cancelar</button>
     <button type="submit" class="pri">Guardar</button>
   </div>
 </form></dialog>
@@ -200,12 +218,12 @@ dialog form{padding:24px;display:grid;gap:14px}
   <p class="err" id="p-err" hidden></p>
   <div class="dlg-foot">
     <button type="button" class="danger del" id="p-del">Eliminar</button>
-    <button type="button" class="ghost" data-close>Cancelar</button>
+    <button type="button" data-close>Cancelar</button>
     <button type="submit" class="pri">Guardar</button>
   </div>
 </form></dialog>
 
-<div id="toast" hidden><span id="toast-m"></span><button id="toast-u">Deshacer</button></div>
+<div id="toast" hidden><span id="toast-m"></span><button class="small" id="toast-u">Deshacer</button></div>
 
 <script>
 {
@@ -220,6 +238,8 @@ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const diff=s=>Math.round((parse(s)-today())/864e5);
 const fmt=s=>parse(s).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
 const uid=()=>Math.random().toString(36).slice(2,10);
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const sampleM3u=(name,i)=>{const[a,b='']=plain(name).split(' ');return `${a}${b[0]||''}${pad(i+11)}`};
 
 function seed(){
   const t=ymd(today());
@@ -234,29 +254,35 @@ function seed(){
     ['Isabella Vargas','p1',-5,25],['Tomás Rojas','p2',-60,-30],['Martina Silva','p1',-27,3],['Joaquín Méndez','p3',-100,265],
     ['Emilia Ortiz','p2',-15,15,1],['Benjamín Navarro','p1',-80,-50],['Renata Peña','p2',-3,27],['Lucas Romero','p1',-120,12]
   ];
-  const users=ppl.map(([name,plan,s,e,paused],i)=>({id:'u'+i,name,email:name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(' ','.')+'@example.com',phone:`555-01${pad(i+10)}`,plan,start:addDays(t,s),end:addDays(t,e),paused:!!paused,notes:'',created:addDays(t,s)}));
+  const users=ppl.map(([name,plan,s,e,paused],i)=>({id:'u'+i,name,email:plain(name).replace(' ','.')+'@example.com',phone:`555-01${pad(i+10)}`,m3u:sampleM3u(name,i),plan,start:addDays(t,s),end:addDays(t,e),paused:!!paused,notes:'',created:addDays(t,s)}));
   return {plans,users};
 }
 
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!Array.isArray(db.users)||!Array.isArray(db.plans))db=seed();
+/* datos guardados antes de existir el campo M3U */
+db.users.forEach(u=>{if(!('m3u' in u)){const k=/^u(\d+)$/.exec(u.id);u.m3u=k?sampleM3u(u.name,+k[1]):''}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+save();
 
 const planOf=id=>db.plans.find(p=>p.id===id);
 const status=u=>u.paused?'pausado':diff(u.end)<0?'vencido':diff(u.end)<=7?'porvencer':'activo';
+const isActive=u=>/activo|porvencer/.test(status(u));
 const SL={activo:'Activo',porvencer:'Por vencer',vencido:'Vencido',pausado:'Pausado'};
 const pill=u=>{const s=status(u);return `<span class="pill st-${s}">${SL[s]}</span>`};
 const venceTxt=u=>{const d=diff(u.end);return d<0?`hace ${-d} d`:d===0?'hoy':`en ${d} d`};
+const m3uTag=u=>u.m3u?`<span class="m3u">${esc(u.m3u)}</span>`:'<span class="m3u none">Sin M3U</span>';
 
-/* toast + undo */
+/* toast + deshacer */
 let undo=null,tt;
 function toast(msg,prev){undo=prev;$('toast-m').textContent=msg;$('toast-u').hidden=!prev;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;undo=null},6000)}
 $('toast-u').onclick=()=>{if(undo){db=undo;save();render();}$('toast').hidden=true;undo=null};
 const snap=()=>JSON.parse(JSON.stringify(db));
 
 function renew(id){
-  const prev=snap();const u=db.users.find(x=>x.id===id);const p=planOf(u.plan);if(!u||!p)return;
+  const u=db.users.find(x=>x.id===id);const p=u&&planOf(u.plan);if(!p)return;
+  const prev=snap();
   const base=diff(u.end)<0?ymd(today()):u.end;
   u.end=addDays(base,p.days);u.paused=false;save();render();
   toast(`${u.name} renovado hasta el ${fmt(u.end)}`,prev);
@@ -270,42 +296,53 @@ function renderResumen(){
   $('m-soon').textContent=n('porvencer');
   $('m-exp').textContent=n('vencido');
   $('m-pau').textContent=n('pausado');
-  const byPlan=db.plans.map(p=>({p,c:db.users.filter(u=>u.plan===p.id&&/activo|porvencer/.test(status(u))).length}));
+  const byPlan=db.plans.map(p=>({p,c:db.users.filter(u=>u.plan===p.id&&isActive(u)).length}));
   const mx=Math.max(1,...byPlan.map(x=>x.c));
   $('c-plan').innerHTML=byPlan.map(({p,c})=>`<div class="bar"><span>${esc(p.name)}</span><i style="width:${c/mx*100}%"></i><b>${c}</b></div>`).join('')||'<p class="note">Sin planes.</p>';
   const t=today();const months=[];
   for(let k=5;k>=0;k--){const d=new Date(t.getFullYear(),t.getMonth()-k,1);months.push({y:d.getFullYear(),m:d.getMonth(),lab:d.toLocaleDateString('es',{month:'short'}),c:0})}
   db.users.forEach(u=>{const d=parse(u.created||u.start);const m=months.find(x=>x.y===d.getFullYear()&&x.m===d.getMonth());if(m)m.c++});
   const mm=Math.max(1,...months.map(x=>x.c));
-  $('c-mes').innerHTML=months.map((x,i)=>`<div class="${i===5?'now':''}"><b>${x.c}</b><i style="height:${Math.round(x.c/mm*100)}px"></i><span>${esc(x.lab)}</span></div>`).join('');
+  $('c-mes').innerHTML=months.map((x,i)=>`<div class="${i===5?'now':''}"><b>${x.c}</b><i style="height:${Math.round(x.c/mm*70)}px"></i><span>${esc(x.lab)}</span></div>`).join('');
   const soon=db.users.filter(u=>!u.paused&&diff(u.end)>=0&&diff(u.end)<=14).sort((a,b)=>a.end.localeCompare(b.end));
-  $('soon').innerHTML=soon.map(u=>`<li><div class="row"><strong>${esc(u.name)}</strong>${pill(u)}</div><span class="note">${esc(planOf(u.plan)?.name||'Sin plan')} · vence ${venceTxt(u)} (${fmt(u.end)})</span><div class="row"><button class="small pri" data-renew="${esc(u.id)}">Renovar</button><button class="small ghost" data-edit="${esc(u.id)}">Editar</button></div></li>`).join('')||'<li class="note">Nadie vence en los próximos 14 días.</li>';
+  $('soon').innerHTML=soon.map(u=>`<div class="li"><strong>${esc(u.name)}</strong>${m3uTag(u)}<span class="note">${esc(planOf(u.plan)?.name||'Sin plan')} · vence ${venceTxt(u)}</span>${pill(u)}<span class="sp"><button class="small pri" data-renew="${esc(u.id)}">Renovar</button><button class="small" data-edit="${esc(u.id)}">Editar</button></span></div>`).join('')||'<div class="li note">Nadie vence en los próximos 14 días.</div>';
 }
 
+/* Activos */
+const ui={q:'',fp:'',fs:'',aq:''};
+const actList=()=>{const q=plain(ui.aq.trim());return db.users.filter(u=>isActive(u)&&(!q||plain([u.name,u.m3u].join(' ')).includes(q))).sort((a,b)=>a.end.localeCompare(b.end))};
+function renderActivos(){
+  $('aq').value=ui.aq;
+  const list=actList();
+  $('arows').innerHTML=list.map(u=>{const d=diff(u.end),p=planOf(u.plan),tot=p?p.days:30,w=Math.max(4,Math.min(100,d/tot*100));
+    return `<tr><td><strong>${esc(u.name)}</strong></td><td>${m3uTag(u)}</td><td>${esc(p?.name||'Sin plan')}</td><td>${esc(fmt(u.end))}</td><td><div class="left"><span>${d===0?'hoy':d+' días'}</span><i class="${d<=7?'w':''}" style="width:${w}%"></i></div></td><td class="acts">${u.m3u?`<button class="small" data-copy="${esc(u.m3u)}">Copiar M3U</button>`:''}<button class="small pri" data-renew="${esc(u.id)}">Renovar</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No hay usuarios activos que coincidan.</td></tr>';
+  $('a-cnt').textContent=`${list.length} activos`;
+}
+$('aq').oninput=e=>{ui.aq=e.target.value;renderActivos()};
+
 /* Usuarios */
-const ui={q:'',fp:'',fs:''};
 function filtered(){
-  const q=ui.q.trim().toLowerCase();
-  return db.users.filter(u=>(!q||[u.name,u.email,u.phone].join(' ').toLowerCase().includes(q))&&(!ui.fp||u.plan===ui.fp)&&(!ui.fs||status(u)===ui.fs)).sort((a,b)=>a.end.localeCompare(b.end));
+  const q=plain(ui.q.trim());
+  return db.users.filter(u=>(!q||plain([u.name,u.email,u.phone,u.m3u].join(' ')).includes(q))&&(!ui.fp||u.plan===ui.fp)&&(!ui.fs||status(u)===ui.fs)).sort((a,b)=>a.end.localeCompare(b.end));
 }
 function renderUsuarios(){
   $('fp').innerHTML='<option value="">Todos</option>'+db.plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('fp').value=ui.fp;$('fs').value=ui.fs;$('q').value=ui.q;
   const list=filtered();
-  $('rows').innerHTML=list.map(u=>`<tr><td><strong>${esc(u.name)}</strong><small>${esc(u.email)}</small></td><td>${esc(u.phone)}</td><td>${esc(planOf(u.plan)?.name||'Sin plan')}</td><td>${esc(fmt(u.end))}<small>${venceTxt(u)}</small></td><td>${pill(u)}</td><td class="acts"><button class="small ghost" data-renew="${esc(u.id)}">Renovar</button><button class="small" data-edit="${esc(u.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Ningún usuario coincide con la búsqueda.</td></tr>';
+  $('rows').innerHTML=list.map(u=>`<tr><td><strong>${esc(u.name)}</strong><small>${esc(u.email)}${u.phone?' · '+esc(u.phone):''}</small></td><td>${m3uTag(u)}</td><td>${esc(planOf(u.plan)?.name||'Sin plan')}</td><td>${esc(fmt(u.end))}<small>${venceTxt(u)}</small></td><td>${pill(u)}</td><td class="acts"><button class="small" data-renew="${esc(u.id)}">Renovar</button><button class="small" data-edit="${esc(u.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Ningún usuario coincide con la búsqueda.</td></tr>';
   $('cnt').textContent=`${list.length} de ${db.users.length} usuarios`;
 }
 $('q').oninput=e=>{ui.q=e.target.value;renderUsuarios()};
 $('fp').onchange=e=>{ui.fp=e.target.value;renderUsuarios()};
 $('fs').onchange=e=>{ui.fs=e.target.value;renderUsuarios()};
-const rowsOut=()=>filtered().map(u=>({Nombre:u.name,Email:u.email,Teléfono:u.phone,Plan:planOf(u.plan)?.name||'',Inicio:u.start,Vencimiento:u.end,Estado:SL[status(u)],Notas:u.notes}));
-$('csv').onclick=async()=>{
-  const r=rowsOut();const h=Object.keys(r[0]||{Nombre:''});
+const rowsOut=list=>list.map(u=>({Nombre:u.name,Email:u.email,Teléfono:u.phone,'Usuario M3U':u.m3u,Plan:planOf(u.plan)?.name||'',Inicio:u.start,Vencimiento:u.end,Estado:SL[status(u)],Notas:u.notes}));
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast('No se pudo copiar al portapapeles')}}
+$('csv').onclick=()=>{
+  const r=rowsOut(filtered());const h=Object.keys(r[0]||{Nombre:''});
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-  const txt=[h.map(q).join(','),...r.map(o=>h.map(k=>q(o[k])).join(','))].join('\n');
-  try{await navigator.clipboard.writeText(txt);toast(`${r.length} filas copiadas como CSV`)}catch(e){toast('No se pudo copiar al portapapeles')}
+  copy([h.map(q).join(','),...r.map(o=>h.map(k=>q(o[k])).join(','))].join('\n'),`${r.length} filas copiadas como CSV`);
 };
-addEventListener('claude:export',e=>e.detail.setRows('#list',rowsOut()));
+addEventListener('claude:export',e=>{e.detail.setRows('#list',rowsOut(filtered()));e.detail.setRows('#alist',rowsOut(actList()))});
 
 /* Diálogo usuario */
 let editU=null;
@@ -314,18 +351,27 @@ function openUser(id){
   $('du-t').textContent=editU?'Editar usuario':'Nuevo usuario';
   $('u-plan').innerHTML=db.plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${p.days} días)</option>`).join('');
   const t=ymd(today());const p0=db.plans[0];
-  const u=editU||{name:'',email:'',phone:'',plan:p0?.id||'',start:t,end:p0?addDays(t,p0.days):t,paused:false,notes:''};
-  $('u-name').value=u.name;$('u-email').value=u.email;$('u-phone').value=u.phone;$('u-plan').value=u.plan;
+  const u=editU||{name:'',email:'',phone:'',m3u:'',plan:p0?.id||'',start:t,end:p0?addDays(t,p0.days):t,paused:false,notes:''};
+  $('u-name').value=u.name;$('u-email').value=u.email;$('u-phone').value=u.phone;$('u-m3u').value=u.m3u||'';$('u-plan').value=u.plan;
   $('u-start').value=u.start;$('u-end').value=u.end;$('u-paused').value=u.paused?'1':'0';$('u-notes').value=u.notes;
   $('u-del').hidden=!editU;$('u-err').hidden=true;
   $('du').showModal();
+}
+/* Si pegan la URL M3U completa, se queda solo con el usuario */
+function m3uUser(raw){
+  const s=raw.trim();if(!s)return {v:''};
+  const m=/[?&]username=([^&#\s]+)/i.exec(s);
+  if(m){try{return {v:decodeURIComponent(m[1])}}catch(e){return {v:m[1]}}}
+  if(/:\/\/|\s/.test(s))return {err:'En Usuario M3U escribe solo el usuario, no la URL.'};
+  return {v:s};
 }
 const autoEnd=()=>{const p=planOf($('u-plan').value);if(p&&$('u-start').value)$('u-end').value=addDays($('u-start').value,p.days)};
 $('u-plan').onchange=autoEnd;$('u-start').onchange=autoEnd;
 $('fu').onsubmit=e=>{
   e.preventDefault();
-  const v={name:$('u-name').value.trim(),email:$('u-email').value.trim(),phone:$('u-phone').value.trim(),plan:$('u-plan').value,start:$('u-start').value,end:$('u-end').value,paused:$('u-paused').value==='1',notes:$('u-notes').value.trim()};
-  const err=!v.name?'Escribe un nombre.':!v.plan?'Crea un plan primero.':v.end<v.start?'El vencimiento no puede ser antes del inicio.':db.users.some(u=>v.email&&u.email.toLowerCase()===v.email.toLowerCase()&&u!==editU)?'Ya existe un usuario con ese email.':'';
+  const m=m3uUser($('u-m3u').value);
+  const v={name:$('u-name').value.trim(),email:$('u-email').value.trim(),phone:$('u-phone').value.trim(),m3u:m.v||'',plan:$('u-plan').value,start:$('u-start').value,end:$('u-end').value,paused:$('u-paused').value==='1',notes:$('u-notes').value.trim()};
+  const err=!v.name?'Escribe un nombre.':m.err?m.err:!v.plan?'Crea un plan primero.':v.end<v.start?'El vencimiento no puede ser antes del inicio.':db.users.some(u=>v.email&&u.email.toLowerCase()===v.email.toLowerCase()&&u!==editU)?'Ya existe un usuario con ese email.':db.users.some(u=>v.m3u&&(u.m3u||'').toLowerCase()===v.m3u.toLowerCase()&&u!==editU)?'Ese usuario M3U ya está asignado a otra persona.':'';
   if(err){$('u-err').textContent=err;$('u-err').hidden=false;return}
   const prev=snap();
   if(editU)Object.assign(editU,v);else db.users.push({id:uid(),created:ymd(today()),...v});
@@ -336,8 +382,8 @@ $('add').onclick=()=>openUser();
 
 /* Planes */
 function renderPlanes(){
-  $('plans').innerHTML=db.plans.map(p=>{const all=db.users.filter(u=>u.plan===p.id);const act=all.filter(u=>/activo|porvencer/.test(status(u))).length;
-    return `<div class="plan"><h3>${esc(p.name)}</h3><div><span class="num">${act}</span> <span class="note">activos de ${all.length}</span></div><span>${p.days} días${p.price?' · '+esc(p.price):''}</span>${p.desc?`<span class="note">${esc(p.desc)}</span>`:''}<div class="row"><button class="small" data-plan="${esc(p.id)}">Editar</button><button class="small ghost" data-filter="${esc(p.id)}">Ver usuarios</button></div></div>`}).join('')||'<p class="empty">Todavía no hay planes.</p>';
+  $('plans').innerHTML=db.plans.map(p=>{const all=db.users.filter(u=>u.plan===p.id);const act=all.filter(isActive).length;
+    return `<div class="card plan"><strong>${esc(p.name)}</strong><div><span class="num">${act}</span> <span class="note">activos de ${all.length}</span></div><span class="note">${p.days} días${p.price?' · '+esc(p.price):''}${p.desc?' · '+esc(p.desc):''}</span><div class="row"><button class="small" data-plan="${esc(p.id)}">Editar</button><button class="small" data-filter="${esc(p.id)}">Ver usuarios</button></div></div>`}).join('')||'<p class="empty">Todavía no hay planes.</p>';
 }
 let editP=null;
 function openPlan(id){
@@ -367,18 +413,19 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.renew)renew(b.dataset.renew);
   else if(b.dataset.edit)openUser(b.dataset.edit);
+  else if(b.dataset.copy)copy(b.dataset.copy,`Usuario M3U ${b.dataset.copy} copiado`);
   else if(b.dataset.plan)openPlan(b.dataset.plan);
   else if(b.dataset.filter){ui.fp=b.dataset.filter;ui.fs='';ui.q='';location.hash='usuarios'}
   else if(b.hasAttribute('data-close'))b.closest('dialog').close();
 });
-const views=['resumen','usuarios','planes'];
+const views=['resumen','activos','usuarios','planes'];
 function route(){
   const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'resumen';
   views.forEach(x=>$('v-'+x).hidden=x!==v);
   document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   render();
 }
-function render(){renderResumen();renderUsuarios();renderPlanes()}
+function render(){renderResumen();renderActivos();renderUsuarios();renderPlanes()}
 addEventListener('hashchange',route);
 window.claude?.hot?.snapshot?.(()=>ui);
 const start=d=>{Object.assign(ui,d||{});route()};
