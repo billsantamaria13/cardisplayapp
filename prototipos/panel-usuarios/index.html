@@ -53,7 +53,7 @@ label{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .duo>div{padding:14px 16px}
 .bars{display:grid;gap:8px;margin-top:10px}
-.bar{display:grid;grid-template-columns:6em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-size:13px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-size:13px}
 .bar i{display:block;height:12px;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:6px;box-shadow:0 0 10px #00d8fb55}
 .bar b{text-align:right}
 .cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;margin-top:10px}
@@ -92,6 +92,30 @@ td.acts button{margin-left:6px}
 .left i.w{background:var(--warn);box-shadow:none}
 .empty{padding:28px 0;text-align:center;color:var(--mute)}
 .count{margin-top:10px}
+
+/* Hoja tipo Excel */
+.sheet{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#061331}
+.sheet table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+.sheet th,.sheet td{padding:5px 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap;line-height:1.3}
+.sheet th{position:sticky;top:0;z-index:2;background:#0b1d40;color:var(--mute);font-size:12px;font-weight:600;text-align:center}
+.sheet th small{display:block;font-weight:400;font-size:11px}
+.sheet td.n,.sheet th.n{position:sticky;left:0;z-index:1;width:42px;min-width:42px;text-align:center;color:var(--mute);background:#0b1d40;font-size:12px}
+.sheet th.n{z-index:3}
+.sheet td.nm{position:sticky;left:42px;z-index:1;background:#081733;font-weight:600}
+.sheet th.nm{position:sticky;left:42px;z-index:3;text-align:left}
+.sheet tbody tr:hover td{background:#0f2550}
+.sheet tbody tr:hover td.n{background:#123063}
+.sheet td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.sheet td.num.w{color:var(--warn)}.sheet td.num.b{color:var(--bad)}
+.sheet td.c{text-align:center}
+.sheet .m3u{font-size:13px;padding:0 6px}
+.sheet td.acts button{margin-left:4px}
+.tgs{display:inline-flex;gap:4px}
+.tg{min-height:28px;min-width:0;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;background:#0a1a36;border:1px solid var(--line);color:#5d7399}
+.tg[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#021027;box-shadow:0 0 10px #00d8fbaa}
+.tg.cut[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#2a0007;box-shadow:0 0 10px #ff6b7a99}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend .tg{pointer-events:none}
 
 /* Planes */
 .plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
@@ -140,7 +164,7 @@ dialog form{padding:20px;display:grid;gap:12px}
       <div class="card stat"><div class="num" id="m-pau">0</div><span>pausados</span></div>
     </div>
     <div class="duo">
-      <div class="card"><h3>Activos por plan</h3><div class="bars" id="c-plan"></div></div>
+      <div class="card"><h3>Servicios en usuarios activos</h3><div class="bars" id="c-plan"></div></div>
       <div class="card"><h3>Altas por mes</h3><div class="cols" id="c-mes"></div></div>
     </div>
     <div class="card soon"><h3>Vencen en los próximos 14 días</h3><div id="soon"></div></div>
@@ -152,10 +176,11 @@ dialog form{padding:20px;display:grid;gap:12px}
     <div class="tools">
       <label class="q">Buscar<input id="aq" type="search" placeholder="Nombre o usuario M3U"></label>
     </div>
-    <div class="card tbl"><table class="stack" id="alist">
-      <thead><tr><th>Usuario</th><th>Usuario M3U</th><th>Plan</th><th>Vence</th><th>Quedan</th><th></th></tr></thead>
+    <div class="sheet"><table id="alist">
+      <thead id="ahead"></thead>
       <tbody id="arows"></tbody>
     </table></div>
+    <div class="legend"><span class="tg" aria-pressed="true">TV</span> encendido <span class="tg">TV</span> apagado <span class="tg cut" aria-pressed="true">TV</span> conexión cortada en el M3U <span>· Haz clic en un cuadrito para cambiarlo.</span></div>
     <p class="note count">Solo se muestra y guarda el usuario de la lista M3U, nunca la contraseña ni la URL completa.</p>
   </section>
 
@@ -169,8 +194,8 @@ dialog form{padding:20px;display:grid;gap:12px}
       <button class="pri" id="add">Nuevo usuario</button>
       <button id="csv">Copiar CSV</button>
     </div>
-    <div class="card tbl"><table class="stack" id="list">
-      <thead><tr><th>Usuario</th><th>Usuario M3U</th><th>Plan</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
+    <div class="sheet"><table id="list">
+      <thead id="uhead"></thead>
       <tbody id="rows"></tbody>
     </table></div>
     <p class="count note" id="cnt"></p>
@@ -241,11 +266,17 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const sampleM3u=(name,i)=>{const[a,b='']=plain(name).split(' ');return `${a}${b[0]||''}${pad(i+11)}`};
 
+/* servicios y ajustes del M3U por usuario */
+const FEATS=[{k:'tv',l:'TV'},{k:'mov',l:'Películas'},{k:'yt',l:'YouTube'}];
+const CUTS=[{k:'cutTv',l:'TV'},{k:'cutMov',l:'Películas'}];
+const FL={tv:'TV',mov:'Películas',yt:'YouTube',ads:'Saltar anuncios',cutTv:'Corte de TV',cutMov:'Corte de películas'};
+const DEF={tv:true,mov:true,yt:true,ads:false,cutTv:false,cutMov:false};
+const sampleFeats=i=>({tv:i%5!==3,mov:i%4!==1,yt:i%3===0,ads:i%2===0,cutTv:i===5,cutMov:i===4});
+
 function seed(){
   const t=ymd(today());
   const plans=[
     {id:'p1',name:'Básico',days:30,price:'',desc:'Acceso mensual estándar.'},
-    {id:'p2',name:'Pro',days:30,price:'',desc:'Mensual con funciones completas.'},
     {id:'p3',name:'Anual',days:365,price:'',desc:'Un año completo.'}
   ];
   const ppl=[
@@ -254,7 +285,7 @@ function seed(){
     ['Isabella Vargas','p1',-5,25],['Tomás Rojas','p2',-60,-30],['Martina Silva','p1',-27,3],['Joaquín Méndez','p3',-100,265],
     ['Emilia Ortiz','p2',-15,15,1],['Benjamín Navarro','p1',-80,-50],['Renata Peña','p2',-3,27],['Lucas Romero','p1',-120,12]
   ];
-  const users=ppl.map(([name,plan,s,e,paused],i)=>({id:'u'+i,name,email:plain(name).replace(' ','.')+'@example.com',phone:`555-01${pad(i+10)}`,m3u:sampleM3u(name,i),plan,start:addDays(t,s),end:addDays(t,e),paused:!!paused,notes:'',created:addDays(t,s)}));
+  const users=ppl.map(([name,plan,s,e,paused],i)=>({id:'u'+i,name,email:plain(name).replace(' ','.')+'@example.com',phone:`555-01${pad(i+10)}`,m3u:sampleM3u(name,i),plan:plan==='p2'?'p1':plan,start:addDays(t,s),end:addDays(t,e),paused:!!paused,notes:'',created:addDays(t,s),...sampleFeats(i)}));
   return {plans,users};
 }
 
@@ -262,7 +293,10 @@ let db;
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!Array.isArray(db.users)||!Array.isArray(db.plans))db=seed();
 /* datos guardados antes de existir el campo M3U */
-db.users.forEach(u=>{if(!('m3u' in u)){const k=/^u(\d+)$/.exec(u.id);u.m3u=k?sampleM3u(u.name,+k[1]):''}});
+db.users.forEach(u=>{const k=/^u(\d+)$/.exec(u.id);if(!('m3u' in u))u.m3u=k?sampleM3u(u.name,+k[1]):'';if(!('tv' in u))Object.assign(u,k?sampleFeats(+k[1]):DEF)});
+/* el plan Pro ya no existe: sus usuarios pasan a otro plan de la misma duración */
+{const pro=db.plans.find(p=>p.name.trim().toLowerCase()==='pro');const alt=pro&&(db.plans.find(p=>p!==pro&&p.days===pro.days)||db.plans.find(p=>p!==pro));
+if(alt){db.users.forEach(u=>{if(u.plan===pro.id)u.plan=alt.id});db.plans=db.plans.filter(p=>p!==pro)}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 save();
 
@@ -296,9 +330,10 @@ function renderResumen(){
   $('m-soon').textContent=n('porvencer');
   $('m-exp').textContent=n('vencido');
   $('m-pau').textContent=n('pausado');
-  const byPlan=db.plans.map(p=>({p,c:db.users.filter(u=>u.plan===p.id&&isActive(u)).length}));
-  const mx=Math.max(1,...byPlan.map(x=>x.c));
-  $('c-plan').innerHTML=byPlan.map(({p,c})=>`<div class="bar"><span>${esc(p.name)}</span><i style="width:${c/mx*100}%"></i><b>${c}</b></div>`).join('')||'<p class="note">Sin planes.</p>';
+  const act=db.users.filter(isActive);
+  const svc=Object.keys(FL).map(k=>({l:FL[k],c:act.filter(u=>u[k]).length,cut:/^cut/.test(k)}));
+  const mx=Math.max(1,act.length);
+  $('c-plan').innerHTML=svc.map(({l,c,cut})=>`<div class="bar"><span>${esc(l)}</span><i style="width:${c/mx*100}%${cut?';background:var(--bad);box-shadow:none':''}"></i><b>${c}</b></div>`).join('');
   const t=today();const months=[];
   for(let k=5;k>=0;k--){const d=new Date(t.getFullYear(),t.getMonth()-k,1);months.push({y:d.getFullYear(),m:d.getMonth(),lab:d.toLocaleDateString('es',{month:'short'}),c:0})}
   db.users.forEach(u=>{const d=parse(u.created||u.start);const m=months.find(x=>x.y===d.getFullYear()&&x.m===d.getMonth());if(m)m.c++});
@@ -311,11 +346,22 @@ function renderResumen(){
 /* Activos */
 const ui={q:'',fp:'',fs:'',aq:''};
 const actList=()=>{const q=plain(ui.aq.trim());return db.users.filter(u=>isActive(u)&&(!q||plain([u.name,u.m3u].join(' ')).includes(q))).sort((a,b)=>a.end.localeCompare(b.end))};
+const HEAD=`<tr><th class="n">#</th><th class="nm">Nombre</th><th>Usuario M3U</th><th>Plan</th><th>Vence</th><th>Días</th><th>Estado</th><th>Servicios<small>TV · Películas · YouTube</small></th><th>Saltar<small>anuncios</small></th><th>Corte M3U<small>TV · Películas</small></th><th></th></tr>`;
+const tg=(u,k,l,cut)=>`<button class="tg${cut?' cut':''}" aria-pressed="${!!u[k]}" data-tog="${esc(u.id)}" data-k="${k}" title="${esc(FL[k])}: ${u[k]?(cut?'cortado':'encendido'):(cut?'sin corte':'apagado')}">${l}</button>`;
+function sheetRows(list,empty){
+  return list.map((u,i)=>{const d=diff(u.end);
+    return `<tr><td class="n">${i+1}</td><td class="nm">${esc(u.name)}</td><td>${m3uTag(u)}</td><td>${esc(planOf(u.plan)?.name||'Sin plan')}</td><td>${esc(fmt(u.end))}</td><td class="num ${d<0?'b':d<=7?'w':''}">${d}</td><td class="c">${pill(u)}</td><td class="c"><span class="tgs">${FEATS.map(f=>tg(u,f.k,f.l)).join('')}</span></td><td class="c">${tg(u,'ads','Sí')}</td><td class="c"><span class="tgs">${CUTS.map(f=>tg(u,f.k,f.l,1)).join('')}</span></td><td class="acts"><button class="small" data-renew="${esc(u.id)}">Renovar</button><button class="small" data-edit="${esc(u.id)}">Editar</button></td></tr>`}).join('')||`<tr><td colspan="11" class="empty">${empty}</td></tr>`;
+}
+function toggle(id,k){
+  const u=db.users.find(x=>x.id===id);if(!u)return;
+  const prev=snap();u[k]=!u[k];save();render();
+  const cut=/^cut/.test(k);
+  toast(`${FL[k]} ${u[k]?(cut?'activado':'encendido'):(cut?'quitado':'apagado')} para ${u.name}`,prev);
+}
 function renderActivos(){
-  $('aq').value=ui.aq;
+  $('aq').value=ui.aq;$('ahead').innerHTML=HEAD;
   const list=actList();
-  $('arows').innerHTML=list.map(u=>{const d=diff(u.end),p=planOf(u.plan),tot=p?p.days:30,w=Math.max(4,Math.min(100,d/tot*100));
-    return `<tr><td><strong>${esc(u.name)}</strong></td><td>${m3uTag(u)}</td><td>${esc(p?.name||'Sin plan')}</td><td>${esc(fmt(u.end))}</td><td><div class="left"><span>${d===0?'hoy':d+' días'}</span><i class="${d<=7?'w':''}" style="width:${w}%"></i></div></td><td class="acts">${u.m3u?`<button class="small" data-copy="${esc(u.m3u)}">Copiar M3U</button>`:''}<button class="small pri" data-renew="${esc(u.id)}">Renovar</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No hay usuarios activos que coincidan.</td></tr>';
+  $('arows').innerHTML=sheetRows(list,'No hay usuarios activos que coincidan.');
   $('a-cnt').textContent=`${list.length} activos`;
 }
 $('aq').oninput=e=>{ui.aq=e.target.value;renderActivos()};
@@ -329,13 +375,14 @@ function renderUsuarios(){
   $('fp').innerHTML='<option value="">Todos</option>'+db.plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('fp').value=ui.fp;$('fs').value=ui.fs;$('q').value=ui.q;
   const list=filtered();
-  $('rows').innerHTML=list.map(u=>`<tr><td><strong>${esc(u.name)}</strong><small>${esc(u.email)}${u.phone?' · '+esc(u.phone):''}</small></td><td>${m3uTag(u)}</td><td>${esc(planOf(u.plan)?.name||'Sin plan')}</td><td>${esc(fmt(u.end))}<small>${venceTxt(u)}</small></td><td>${pill(u)}</td><td class="acts"><button class="small" data-renew="${esc(u.id)}">Renovar</button><button class="small" data-edit="${esc(u.id)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Ningún usuario coincide con la búsqueda.</td></tr>';
+  $('uhead').innerHTML=HEAD;
+  $('rows').innerHTML=sheetRows(list,'Ningún usuario coincide con la búsqueda.');
   $('cnt').textContent=`${list.length} de ${db.users.length} usuarios`;
 }
 $('q').oninput=e=>{ui.q=e.target.value;renderUsuarios()};
 $('fp').onchange=e=>{ui.fp=e.target.value;renderUsuarios()};
 $('fs').onchange=e=>{ui.fs=e.target.value;renderUsuarios()};
-const rowsOut=list=>list.map(u=>({Nombre:u.name,Email:u.email,Teléfono:u.phone,'Usuario M3U':u.m3u,Plan:planOf(u.plan)?.name||'',Inicio:u.start,Vencimiento:u.end,Estado:SL[status(u)],Notas:u.notes}));
+const rowsOut=list=>list.map(u=>({Nombre:u.name,Email:u.email,Teléfono:u.phone,'Usuario M3U':u.m3u,Plan:planOf(u.plan)?.name||'',Inicio:u.start,Vencimiento:u.end,Estado:SL[status(u)],'Días restantes':diff(u.end),...Object.fromEntries(Object.keys(FL).map(k=>[FL[k],u[k]?'Sí':'No'])),Notas:u.notes}));
 async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast('No se pudo copiar al portapapeles')}}
 $('csv').onclick=()=>{
   const r=rowsOut(filtered());const h=Object.keys(r[0]||{Nombre:''});
@@ -374,7 +421,7 @@ $('fu').onsubmit=e=>{
   const err=!v.name?'Escribe un nombre.':m.err?m.err:!v.plan?'Crea un plan primero.':v.end<v.start?'El vencimiento no puede ser antes del inicio.':db.users.some(u=>v.email&&u.email.toLowerCase()===v.email.toLowerCase()&&u!==editU)?'Ya existe un usuario con ese email.':db.users.some(u=>v.m3u&&(u.m3u||'').toLowerCase()===v.m3u.toLowerCase()&&u!==editU)?'Ese usuario M3U ya está asignado a otra persona.':'';
   if(err){$('u-err').textContent=err;$('u-err').hidden=false;return}
   const prev=snap();
-  if(editU)Object.assign(editU,v);else db.users.push({id:uid(),created:ymd(today()),...v});
+  if(editU)Object.assign(editU,v);else db.users.push({id:uid(),created:ymd(today()),...DEF,...v});
   save();$('du').close();render();toast(editU?'Usuario actualizado':'Usuario creado',prev);
 };
 $('u-del').onclick=()=>{const prev=snap();db.users=db.users.filter(u=>u!==editU);save();$('du').close();render();toast(`${editU.name} eliminado`,prev)};
@@ -411,7 +458,8 @@ $('addp').onclick=()=>openPlan();
 /* delegación y navegación */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.renew)renew(b.dataset.renew);
+  if(b.dataset.tog)toggle(b.dataset.tog,b.dataset.k);
+  else if(b.dataset.renew)renew(b.dataset.renew);
   else if(b.dataset.edit)openUser(b.dataset.edit);
   else if(b.dataset.copy)copy(b.dataset.copy,`Usuario M3U ${b.dataset.copy} copiado`);
   else if(b.dataset.plan)openPlan(b.dataset.plan);
