@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel de usuarios</title>
-<meta name="claude:search" content="Prototipo del panel de administración de CarDisplayApp para llevar el orden de usuarios por fecha de vencimiento, sin planes ni cobros. Una hoja tipo Excel muestra los días que le quedan a cada usuario, cuadritos con emojis para encender o apagar TV, películas, YouTube y saltar anuncios, y botones para renovar 30 días o agregar días. Diseño oscuro azul marino con acentos cian neón, como un back office o CRM.">
+<meta name="claude:search" content="Prototipo del panel de administración de CarDisplayApp para llevar el orden de usuarios por fecha de vencimiento, sin planes ni cobros. Tiene un formulario rápido para activar usuarios con su Telegram y usuario M3U, y una hoja tipo Excel con los días que le quedan a cada uno, cuadritos con emojis para encender o apagar TV, películas y YouTube sin anuncios, y botones para renovar 30 días o agregar días. Diseño oscuro azul marino con acentos cian neón, como un back office o CRM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -102,6 +102,12 @@ label{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}
 .legend b{font-size:16px;font-weight:400}
 .count{margin-top:10px}
+.afm{max-width:560px;padding:20px;display:grid;gap:12px}
+.atgs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;margin-top:6px}
+.atgs .tg{width:40px;min-height:36px;font-size:18px}
+.atgs .note{margin-right:10px}
+.ok{margin:0;color:var(--cyan);font-weight:600}
+.ok[hidden]{display:none}
 
 dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(520px,calc(100% - 32px));background:var(--panel);color:var(--ink);box-shadow:0 0 40px #1e7fe044,0 20px 60px #000a}
 dialog::backdrop{background:#000a}
@@ -127,6 +133,7 @@ dialog form{padding:20px;display:grid;gap:12px}
       <h1>CarDisplay<span>App</span><small>Panel de usuarios</small></h1>
     </div>
     <nav>
+      <a href="#activar" data-v="activar">Activar</a>
       <a href="#resumen" data-v="resumen">Resumen</a>
       <a href="#activos" data-v="activos">Activos</a>
       <a href="#usuarios" data-v="usuarios">Todos</a>
@@ -135,6 +142,25 @@ dialog form{padding:20px;display:grid;gap:12px}
 </header>
 
 <main class="pad"><div class="wrap">
+  <section id="v-activar" hidden>
+    <form id="fa" class="card afm" autocomplete="off">
+      <h2>Activar usuario</h2>
+      <label>Nombre<input id="a-name" placeholder="Nombre del cliente"></label>
+      <div class="g2">
+        <label>Telegram<input id="a-tg" spellcheck="false" placeholder="@usuario"></label>
+        <label>Usuario M3U<input id="a-m3u" spellcheck="false" placeholder="Solo el usuario"></label>
+      </div>
+      <label>Días de acceso<input id="a-days" type="number" min="1" max="3650" value="30"></label>
+      <div class="presets" id="a-pre"></div>
+      <p class="note" id="a-end" style="margin:0"></p>
+      <div><span class="note">Qué tiene encendido</span><div class="atgs" id="a-tgs"></div></div>
+      <label>Notas<textarea id="a-notes" placeholder="Opcional"></textarea></label>
+      <p class="err" id="a-err" hidden></p>
+      <button type="submit" class="pri">Activar usuario</button>
+      <p class="ok" id="a-ok" hidden></p>
+    </form>
+  </section>
+
   <section id="v-resumen">
     <div class="stats">
       <div class="card stat hi"><div class="num" id="m-act">0</div><span>usuarios activos</span></div>
@@ -153,7 +179,7 @@ dialog form{padding:20px;display:grid;gap:12px}
   <section id="v-activos" hidden>
     <div class="head"><h2>Usuarios activos</h2><span class="note" id="a-cnt"></span></div>
     <div class="tools">
-      <label class="q">Buscar<input id="aq" type="search" placeholder="Nombre o usuario M3U"></label>
+      <label class="q">Buscar<input id="aq" type="search" placeholder="Nombre, Telegram o usuario M3U"></label>
       <button class="pri" id="add2">Nuevo usuario</button>
     </div>
     <div class="sheet"><table id="alist"><thead class="hd"></thead><tbody id="arows"></tbody></table></div>
@@ -162,7 +188,7 @@ dialog form{padding:20px;display:grid;gap:12px}
 
   <section id="v-usuarios" hidden>
     <div class="tools">
-      <label class="q">Buscar<input id="q" type="search" placeholder="Nombre, email, teléfono o usuario M3U"></label>
+      <label class="q">Buscar<input id="q" type="search" placeholder="Nombre, Telegram, email, teléfono o M3U"></label>
       <label>Estado<select id="fs">
         <option value="">Todos</option><option value="activo">Activo</option><option value="porvencer">Por vencer</option><option value="vencido">Vencido</option><option value="pausado">Pausado</option>
       </select></label>
@@ -187,9 +213,10 @@ dialog form{padding:20px;display:grid;gap:12px}
     <label>Vencimiento<input id="u-end" type="date" required></label>
   </div>
   <div class="g2">
-    <label>Estado<select id="u-paused"><option value="0">En curso</option><option value="1">Pausado</option></select></label>
+    <label>Telegram<input id="u-tg" autocomplete="off" spellcheck="false" placeholder="@usuario"></label>
     <label>Usuario M3U<input id="u-m3u" autocomplete="off" spellcheck="false" placeholder="Solo el usuario"></label>
   </div>
+  <label>Estado<select id="u-paused"><option value="0">En curso</option><option value="1">Pausado</option></select></label>
   <label>Notas<textarea id="u-notes"></textarea></label>
   <p class="err" id="u-err" hidden></p>
   <div class="dlg-foot">
@@ -230,9 +257,11 @@ const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const sampleM3u=(name,i)=>{const[a,b='']=plain(name).split(' ');return `${a}${b[0]||''}${pad(i+11)}`};
 
 /* Cada cuadrito: encendido = acceso activo; apagado = cortado en el M3U */
-const FEATS=[{k:'tv',e:'📺',l:'TV'},{k:'mov',e:'🎬',l:'Películas'},{k:'yt',e:'▶️',l:'YouTube'},{k:'ads',e:'⏭️',l:'Saltar anuncios'}];
-const DEF={tv:true,mov:true,yt:true,ads:false};
-const sampleFeats=i=>({tv:i%5!==3,mov:i%4!==1,yt:i%3===0,ads:i%2===0});
+/* YouTube lo tienen todos; el cuadrito ▶️ es solo "sin anuncios", que se enciende a quien lo paga */
+const FEATS=[{k:'tv',e:'📺',l:'TV'},{k:'mov',e:'🎬',l:'Películas'},{k:'ads',e:'▶️',l:'YouTube sin anuncios'}];
+const DEF={tv:true,mov:true,ads:false};
+const sampleFeats=i=>({tv:i%5!==3,mov:i%4!==1,ads:i%3===0});
+const sampleTg=name=>'@'+plain(name).replace(' ','_');
 
 function seed(){
   const t=ymd(today());
@@ -242,7 +271,7 @@ function seed(){
     ['Isabella Vargas',-5,25],['Tomás Rojas',-60,-30],['Martina Silva',-27,3],['Joaquín Méndez',-100,265],
     ['Emilia Ortiz',-15,15,1],['Benjamín Navarro',-80,-50],['Renata Peña',-3,27],['Lucas Romero',-120,12]
   ];
-  return {users:ppl.map(([name,s,e,paused],i)=>({id:'u'+i,name,email:plain(name).replace(' ','.')+'@example.com',phone:`555-01${pad(i+10)}`,m3u:sampleM3u(name,i),start:addDays(t,s),end:addDays(t,e),paused:!!paused,notes:'',created:addDays(t,s),...sampleFeats(i)}))};
+  return {users:ppl.map(([name,s,e,paused],i)=>({id:'u'+i,name,email:plain(name).replace(' ','.')+'@example.com',phone:`555-01${pad(i+10)}`,m3u:sampleM3u(name,i),tg:sampleTg(name),start:addDays(t,s),end:addDays(t,e),paused:!!paused,notes:'',created:addDays(t,s),...sampleFeats(i)}))};
 }
 
 let db;
@@ -254,7 +283,8 @@ db.users.forEach(u=>{
   if(!('m3u' in u))u.m3u=k?sampleM3u(u.name,+k[1]):'';
   if(!('tv' in u))Object.assign(u,k?sampleFeats(+k[1]):DEF);
   if(u.cutTv)u.tv=false;if(u.cutMov)u.mov=false;
-  delete u.cutTv;delete u.cutMov;delete u.plan;
+  if(!('tg' in u))u.tg=k?sampleTg(u.name):'';
+  delete u.cutTv;delete u.cutMov;delete u.plan;delete u.yt;
 });
 delete db.plans;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
@@ -283,18 +313,18 @@ function toggle(id,k){
   const u=db.users.find(x=>x.id===id);if(!u)return;
   const prev=snap();u[k]=!u[k];save();render();
   const f=FEATS.find(x=>x.k===k);
-  toast(`${f.e} ${f.l} ${u[k]?'encendido':(k==='ads'?'apagado':'cortado')} para ${u.name}`,prev);
+  toast(`${f.e} ${f.l} ${u[k]?(k==='ads'?'activado':'encendido'):(k==='ads'?'desactivado':'cortado')} para ${u.name}`,prev);
 }
 
 /* hoja */
-const HEAD=`<tr><th class="n">#</th><th class="nm">Nombre</th><th>Vence</th><th class="num">Días</th><th class="c">Estado</th><th class="c">${FEATS.map(f=>f.e).join(' ')}</th><th>Renovar</th><th></th><th>Usuario M3U</th></tr>`;
-const LEG=FEATS.map(f=>`<span><b>${f.e}</b> ${f.l}</span>`).join('')+'<span>Clic en un cuadrito para encender o apagar. Apagado = cortado en el M3U.</span>';
+const HEAD=`<tr><th class="n">#</th><th class="nm">Nombre</th><th>Vence</th><th class="num">Días</th><th class="c">Estado</th><th class="c">${FEATS.map(f=>f.e).join(' ')}</th><th>Renovar</th><th></th><th>Telegram</th><th>Usuario M3U</th></tr>`;
+const LEG=FEATS.map(f=>`<span><b>${f.e}</b> ${f.l}</span>`).join('')+'<span>Clic en un cuadrito para encender o apagar. 📺 y 🎬 apagados = cortados en el M3U. YouTube con anuncios lo tienen todos.</span>';
 document.querySelectorAll('.hd').forEach(h=>h.innerHTML=HEAD);
 document.querySelectorAll('.lg').forEach(h=>h.innerHTML=LEG);
 const tg=(u,f)=>`<button class="tg" aria-pressed="${!!u[f.k]}" data-tog="${esc(u.id)}" data-k="${f.k}" title="${f.l}: ${u[f.k]?'encendido':'apagado'}" aria-label="${f.l}"><span>${f.e}</span></button>`;
 function sheetRows(list,empty){
   return list.map((u,i)=>{const d=diff(u.end);
-    return `<tr><td class="n">${i+1}</td><td class="nm" title="${esc(u.name)}">${esc(u.name)}</td><td>${esc(fmt(u.end))}</td><td class="num ${d<0?'b':d<=7?'w':''}">${d}</td><td class="c">${pill(u)}</td><td class="c"><span class="tgs">${FEATS.map(f=>tg(u,f)).join('')}</span></td><td class="acts"><button class="small pri" data-add30="${esc(u.id)}">+30 días</button><button class="small" data-addn="${esc(u.id)}">+ días</button></td><td class="acts"><button class="small" data-edit="${esc(u.id)}">Editar</button></td><td class="m3u">${esc(u.m3u||'—')}</td></tr>`}).join('')||`<tr><td colspan="9" class="empty">${empty}</td></tr>`;
+    return `<tr><td class="n">${i+1}</td><td class="nm" title="${esc(u.name)}">${esc(u.name)}</td><td>${esc(fmt(u.end))}</td><td class="num ${d<0?'b':d<=7?'w':''}">${d}</td><td class="c">${pill(u)}</td><td class="c"><span class="tgs">${FEATS.map(f=>tg(u,f)).join('')}</span></td><td class="acts"><button class="small pri" data-add30="${esc(u.id)}">+30 días</button><button class="small" data-addn="${esc(u.id)}">+ días</button></td><td class="acts"><button class="small" data-edit="${esc(u.id)}">Editar</button></td><td class="m3u">${esc(u.tg||'—')}</td><td class="m3u">${esc(u.m3u||'—')}</td></tr>`}).join('')||`<tr><td colspan="10" class="empty">${empty}</td></tr>`;
 }
 
 /* Resumen */
@@ -318,8 +348,8 @@ function renderResumen(){
 
 /* Activos y Todos */
 const ui={q:'',fs:'',aq:''};
-const actList=()=>{const q=plain(ui.aq.trim());return db.users.filter(u=>isActive(u)&&(!q||plain([u.name,u.m3u].join(' ')).includes(q))).sort((a,b)=>a.end.localeCompare(b.end))};
-const filtered=()=>{const q=plain(ui.q.trim());return db.users.filter(u=>(!q||plain([u.name,u.email,u.phone,u.m3u].join(' ')).includes(q))&&(!ui.fs||status(u)===ui.fs)).sort((a,b)=>a.end.localeCompare(b.end))};
+const actList=()=>{const q=plain(ui.aq.trim());return db.users.filter(u=>isActive(u)&&(!q||plain([u.name,u.m3u,u.tg].join(' ')).includes(q))).sort((a,b)=>a.end.localeCompare(b.end))};
+const filtered=()=>{const q=plain(ui.q.trim());return db.users.filter(u=>(!q||plain([u.name,u.email,u.phone,u.m3u,u.tg].join(' ')).includes(q))&&(!ui.fs||status(u)===ui.fs)).sort((a,b)=>a.end.localeCompare(b.end))};
 function renderActivos(){
   $('aq').value=ui.aq;const list=actList();
   $('arows').innerHTML=sheetRows(list,'No hay usuarios activos que coincidan.');
@@ -333,7 +363,7 @@ function renderUsuarios(){
 $('aq').oninput=e=>{ui.aq=e.target.value;renderActivos()};
 $('q').oninput=e=>{ui.q=e.target.value;renderUsuarios()};
 $('fs').onchange=e=>{ui.fs=e.target.value;renderUsuarios()};
-const rowsOut=list=>list.map(u=>({Nombre:u.name,Email:u.email,Teléfono:u.phone,Inicio:u.start,Vencimiento:u.end,'Días restantes':diff(u.end),Estado:SL[status(u)],...Object.fromEntries(FEATS.map(f=>[f.l,u[f.k]?'Sí':'No'])),Notas:u.notes,'Usuario M3U':u.m3u}));
+const rowsOut=list=>list.map(u=>({Nombre:u.name,Email:u.email,Teléfono:u.phone,Inicio:u.start,Vencimiento:u.end,'Días restantes':diff(u.end),Estado:SL[status(u)],...Object.fromEntries(FEATS.map(f=>[f.l,u[f.k]?'Sí':'No'])),Notas:u.notes,Telegram:u.tg,'Usuario M3U':u.m3u}));
 async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast('No se pudo copiar al portapapeles')}}
 $('csv').onclick=()=>{
   const r=rowsOut(filtered());const h=Object.keys(r[0]||{Nombre:''});
@@ -361,8 +391,8 @@ function openUser(id){
   editU=id?db.users.find(u=>u.id===id):null;
   $('du-t').textContent=editU?'Editar usuario':'Nuevo usuario';
   const t=ymd(today());
-  const u=editU||{name:'',email:'',phone:'',m3u:'',start:t,end:addDays(t,30),paused:false,notes:''};
-  $('u-name').value=u.name;$('u-email').value=u.email;$('u-phone').value=u.phone;$('u-m3u').value=u.m3u||'';
+  const u=editU||{name:'',email:'',phone:'',m3u:'',tg:'',start:t,end:addDays(t,30),paused:false,notes:''};
+  $('u-name').value=u.name;$('u-email').value=u.email;$('u-phone').value=u.phone;$('u-m3u').value=u.m3u||'';$('u-tg').value=u.tg||'';
   $('u-start').value=u.start;$('u-end').value=u.end;$('u-paused').value=u.paused?'1':'0';$('u-notes').value=u.notes;
   $('u-del').hidden=!editU;$('u-err').hidden=true;
   $('du').showModal();
@@ -375,11 +405,35 @@ function m3uUser(raw){
   if(/:\/\/|\s/.test(s))return {err:'En Usuario M3U escribe solo el usuario, no la URL.'};
   return {v:s};
 }
+const tgUser=s=>{s=s.trim().replace(/^https?:\/\/t\.me\//i,'').replace(/^@+/,'');return s?'@'+s:''};
+const dupErr=(v,self)=>db.users.some(u=>v.m3u&&(u.m3u||'').toLowerCase()===v.m3u.toLowerCase()&&u!==self)?'Ese usuario M3U ya está asignado a otra persona.':db.users.some(u=>v.tg&&(u.tg||'').toLowerCase()===v.tg.toLowerCase()&&u!==self)?'Ese Telegram ya está registrado en otro usuario.':'';
+
+/* Activar: formulario rápido */
+const af={tv:true,mov:true,ads:false};
+const afTgs=()=>{$('a-tgs').innerHTML=FEATS.map(f=>`<button type="button" class="tg" aria-pressed="${af[f.k]}" data-af="${f.k}" aria-label="${f.l}" title="${f.l}"><span>${f.e}</span></button><span class="note">${f.l}</span>`).join('')};
+$('a-pre').innerHTML=[30,60,90,180,365].map(n=>`<button type="button" class="small" data-apre="${n}">${n}</button>`).join('');
+const afPrev=()=>{const n=parseInt($('a-days').value,10);$('a-end').textContent=n>0?`Quedará activo hasta el ${fmt(addDays(ymd(today()),n))}`:''};
+function afReset(){['a-name','a-tg','a-m3u','a-notes'].forEach(i=>$(i).value='');$('a-days').value=30;Object.assign(af,{tv:true,mov:true,ads:false});afTgs();afPrev();$('a-err').hidden=true}
+$('a-days').oninput=afPrev;
+$('fa').onsubmit=e=>{
+  e.preventDefault();
+  const m=m3uUser($('a-m3u').value),n=parseInt($('a-days').value,10),t=ymd(today());
+  const v={name:$('a-name').value.trim(),tg:tgUser($('a-tg').value),m3u:m.v||'',notes:$('a-notes').value.trim()};
+  const err=!v.name?'Escribe un nombre.':m.err?m.err:!(n>0)?'Escribe cuántos días.':dupErr(v,null);
+  if(err){$('a-err').textContent=err;$('a-err').hidden=false;return}
+  const prev=snap();
+  const u={id:uid(),email:'',phone:'',created:t,start:t,end:addDays(t,n),paused:false,...af,...v};
+  db.users.push(u);save();render();afReset();
+  $('a-ok').textContent=`✅ ${u.name} activado por ${n} días, hasta el ${fmt(u.end)}.`;$('a-ok').hidden=false;
+  toast(`${u.name} activado`,prev);$('a-name').focus();
+};
+afTgs();afPrev();
+
 $('fu').onsubmit=e=>{
   e.preventDefault();
   const m=m3uUser($('u-m3u').value);
-  const v={name:$('u-name').value.trim(),email:$('u-email').value.trim(),phone:$('u-phone').value.trim(),m3u:m.v||'',start:$('u-start').value,end:$('u-end').value,paused:$('u-paused').value==='1',notes:$('u-notes').value.trim()};
-  const err=!v.name?'Escribe un nombre.':m.err?m.err:!v.start||!v.end?'Completa las fechas.':v.end<v.start?'El vencimiento no puede ser antes del inicio.':db.users.some(u=>v.email&&(u.email||'').toLowerCase()===v.email.toLowerCase()&&u!==editU)?'Ya existe un usuario con ese email.':db.users.some(u=>v.m3u&&(u.m3u||'').toLowerCase()===v.m3u.toLowerCase()&&u!==editU)?'Ese usuario M3U ya está asignado a otra persona.':'';
+  const v={name:$('u-name').value.trim(),email:$('u-email').value.trim(),phone:$('u-phone').value.trim(),tg:tgUser($('u-tg').value),m3u:m.v||'',start:$('u-start').value,end:$('u-end').value,paused:$('u-paused').value==='1',notes:$('u-notes').value.trim()};
+  const err=!v.name?'Escribe un nombre.':m.err?m.err:!v.start||!v.end?'Completa las fechas.':v.end<v.start?'El vencimiento no puede ser antes del inicio.':db.users.some(u=>v.email&&(u.email||'').toLowerCase()===v.email.toLowerCase()&&u!==editU)?'Ya existe un usuario con ese email.':dupErr(v,editU);
   if(err){$('u-err').textContent=err;$('u-err').hidden=false;return}
   const prev=snap();
   if(editU)Object.assign(editU,v);else db.users.push({id:uid(),created:ymd(today()),...DEF,...v});
@@ -393,13 +447,15 @@ $('add2').onclick=()=>openUser();
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tog)toggle(b.dataset.tog,b.dataset.k);
+  else if(b.dataset.af){af[b.dataset.af]=!af[b.dataset.af];afTgs()}
+  else if(b.dataset.apre){$('a-days').value=b.dataset.apre;afPrev()}
   else if(b.dataset.add30)addTo(b.dataset.add30,30);
   else if(b.dataset.addn)openAdd(b.dataset.addn);
   else if(b.dataset.pre){$('d-n').value=b.dataset.pre;preview()}
   else if(b.dataset.edit)openUser(b.dataset.edit);
   else if(b.hasAttribute('data-close'))b.closest('dialog').close();
 });
-const views=['resumen','activos','usuarios'];
+const views=['activar','resumen','activos','usuarios'];
 function route(){
   const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'resumen';
   views.forEach(x=>$('v-'+x).hidden=x!==v);
@@ -408,8 +464,10 @@ function route(){
 }
 function render(){renderResumen();renderActivos();renderUsuarios()}
 addEventListener('hashchange',route);
-window.claude?.hot?.snapshot?.(()=>ui);
-const start=d=>{Object.assign(ui,d||{});route()};
+/* lo escrito en el formulario Activar sobrevive a una recarga de la página */
+const AF=['a-name','a-tg','a-m3u','a-days','a-notes'];
+window.claude?.hot?.snapshot?.(()=>({...ui,af:{...af},form:Object.fromEntries(AF.map(i=>[i,$(i).value]))}));
+const start=d=>{d=d||{};const{af:a,form:f,...rest}=d;Object.assign(ui,rest);if(a)Object.assign(af,a);if(f)AF.forEach(i=>{if(f[i]!=null)$(i).value=f[i]});afTgs();afPrev();route()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
