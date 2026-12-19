@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de usuarios</title>
+<meta name="claude:search" content="Prototipo del panel de administración de CarDisplayApp para llevar el orden de usuarios por fecha de vencimiento, sin planes ni cobros. Tiene un formulario rápido para activar usuarios con su Telegram y usuario M3U, y una hoja tipo Excel con los días que le quedan a cada uno, cuadritos con emojis para encender o apagar TV, películas y YouTube sin anuncios, y botones para renovar 30 días o agregar días. Diseño oscuro azul marino con acentos cian neón, como un back office o CRM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030b1e;--panel:#0a1a36;--panel2:#0d2147;--line:#1a3360;--ink:#f2f7ff;--mute:#8ea4c8;--cyan:#00d8fb;--blue:#1e7fe0;--glow:0 0 0 1px #1e7fe055,0 0 18px #00d8fb22;--warn:#ffc04d;--bad:#ff6b7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 500px at 50% -10%,#0c2350 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.num{font-family:"Exo 2",Inter,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h2{font-size:22px}h3{font-size:15px;font-weight:600;color:var(--mute)}
+.pad{padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:#030b1ee6;backdrop-filter:blur(8px);z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand img{height:46px;width:auto;border-radius:8px}
+.brand h1{font-size:22px;font-style:italic;font-weight:800}
+.brand h1 span{color:var(--cyan)}
+.brand small{display:block;color:var(--mute);font-size:13px;font-family:Inter,sans-serif;font-style:normal;font-weight:500}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--mute);text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);background:var(--blue);box-shadow:0 0 16px #1e7fe088}
+.note{font-size:13px;color:var(--mute)}
+section[hidden]{display:none}
+section{padding-block:20px 40px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+button{font:inherit;font-weight:500;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.pri{background:linear-gradient(180deg,#2b8ff0,#1565c8);border-color:#2b8ff0;box-shadow:0 0 14px #1e7fe066}
+button.small{min-height:32px;padding:0 10px;font-size:13px}
+button.danger{border-color:var(--bad);color:var(--bad);background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#061331;color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+label{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;box-shadow:var(--glow)}
+
+/* Resumen */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{padding:12px 14px;display:grid;gap:2px}
+.stat .num{font-size:28px}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.hi .num{color:var(--cyan);text-shadow:0 0 14px #00d8fb66}
+.stat.w .num{color:var(--warn)}.stat.b .num{color:var(--bad)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.duo>div{padding:14px 16px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:2em minmax(0,1fr) 4.5em;align-items:center;gap:10px;font-size:13px}
+.bar span{font-size:18px;text-align:center}
+.bar i{display:block;height:12px;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:6px;box-shadow:0 0 10px #00d8fb55}
+.bar b{text-align:right;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;margin-top:10px}
+.cols div{display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--mute)}
+.cols b{color:var(--ink)}
+.cols i{display:block;width:70%;background:linear-gradient(0deg,var(--blue),#3aa0ff);border-radius:4px 4px 0 0;min-height:2px}
+.cols .now i{background:linear-gradient(0deg,var(--blue),var(--cyan));box-shadow:0 0 12px #00d8fb77}
+.soon{margin-top:12px;padding:6px 0}
+.soon h3{padding:8px 16px 4px}
+.li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.li strong{min-width:9em}
+.li .sp{margin-left:auto;display:flex;gap:6px}
+
+/* Hoja tipo Excel */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.tools .q{flex:1 1 220px}
+.tools select{width:auto}
+.sheet{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#061331}
+.sheet table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+.sheet th,.sheet td{padding:5px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap;line-height:1.3;text-align:left}
+.sheet th{position:sticky;top:0;z-index:2;background:#0b1d40;color:var(--mute);font-size:12px;font-weight:600}
+.sheet td.n,.sheet th.n{position:sticky;left:0;z-index:1;width:42px;min-width:42px;text-align:center;color:var(--mute);background:#0b1d40;font-size:12px}
+.sheet th.n{z-index:3}
+.sheet td.nm{position:sticky;left:42px;z-index:1;background:#081733;font-weight:600}
+.sheet th.nm{position:sticky;left:42px;z-index:3}
+.sheet tbody tr:hover td{background:#0f2550}
+.sheet tbody tr:hover td.n{background:#123063}
+.sheet td.num,.sheet th.num{text-align:right;font-variant-numeric:tabular-nums}
+.sheet td.num{font-weight:700;font-size:14px}
+.sheet td.num.w{color:var(--warn)}.sheet td.num.b{color:var(--bad)}
+.sheet td.c,.sheet th.c{text-align:center}
+.sheet td.acts button{margin-right:4px}
+.sheet td.m3u{color:var(--mute);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.empty{padding:28px 0;text-align:center !important;color:var(--mute)}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.st-activo{color:var(--cyan);background:#00d8fb14}
+.st-porvencer{color:var(--warn)}
+.st-vencido{color:var(--bad)}
+.st-pausado{color:var(--mute)}
+.tgs{display:inline-flex;gap:4px}
+.tg{min-height:30px;width:34px;padding:0;border-radius:7px;font-size:16px;line-height:1;background:#0a1a36;border:1px solid var(--line)}
+.tg span{display:inline-block;filter:grayscale(1);opacity:.35}
+.tg[aria-pressed=true]{background:#00d8fb33;border-color:var(--cyan);box-shadow:0 0 10px #00d8fbaa,inset 0 0 8px #00d8fb55}
+.tg[aria-pressed=true] span{filter:none;opacity:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend b{font-size:16px;font-weight:400}
+.count{margin-top:10px}
+.afm{max-width:560px;padding:20px;display:grid;gap:12px}
+.atgs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;margin-top:6px}
+.atgs .tg{width:40px;min-height:36px;font-size:18px}
+.atgs .note{margin-right:10px}
+.ok{margin:0;color:var(--cyan);font-weight:600}
+.ok[hidden]{display:none}
+
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(520px,calc(100% - 32px));background:var(--panel);color:var(--ink);box-shadow:0 0 40px #1e7fe044,0 20px 60px #000a}
+dialog::backdrop{background:#000a}
+dialog form{padding:20px;display:grid;gap:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.dlg-foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px}
+.dlg-foot .del{margin-right:auto}
+.err{color:var(--bad);font-size:14px;margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--blue);box-shadow:0 0 18px #1e7fe066;padding:8px 10px 8px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:20;width:max-content;max-width:calc(100% - 32px)}
+#toast[hidden]{display:none}
+
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand img{height:38px}.g2{grid-template-columns:minmax(0,1fr)}.sheet td.nm{max-width:9.5em;overflow:hidden;text-overflow:ellipsis}}
+@media(prefers-reduced-motion:no-preference){button,nav a{transition:background .15s,border-color .15s,color .15s,box-shadow .15s}}
+</style>
+</head>
+<body>
+<header class="pad">
+  <div class="wrap">
+    <div class="brand">
+      <img src="logo-mini.jpg" alt="Logo de CarDisplayApp">
+      <h1>CarDisplay<span>App</span><small>Panel de usuarios</small></h1>
+    </div>
+    <nav>
+      <a href="#activar" data-v="activar">Activar</a>
+      <a href="#resumen" data-v="resumen">Resumen</a>
+      <a href="#activos" data-v="activos">Activos</a>
+      <a href="#usuarios" data-v="usuarios">Todos</a>
+    </nav>
+  </div>
+</header>
+
+<main class="pad"><div class="wrap">
+  <section id="v-activar" hidden>
+    <form id="fa" class="card afm" autocomplete="off">
+      <h2>Activar usuario</h2>
+      <label>Nombre<input id="a-name" placeholder="Nombre del cliente"></label>
+      <div class="g2">
+        <label>Telegram<input id="a-tg" spellcheck="false" placeholder="@usuario"></label>
+        <label>Usuario M3U<input id="a-m3u" spellcheck="false" placeholder="Solo el usuario"></label>
+      </div>
+      <label>Días de acceso<input id="a-days" type="number" min="1" max="3650" value="30"></label>
+      <div class="presets" id="a-pre"></div>
+      <p class="note" id="a-end" style="margin:0"></p>
+      <div><span class="note">Qué tiene encendido</span><div class="atgs" id="a-tgs"></div></div>
+      <label>Notas<textarea id="a-notes" placeholder="Opcional"></textarea></label>
+      <p class="err" id="a-err" hidden></p>
+      <button type="submit" class="pri">Activar usuario</button>
+      <p class="ok" id="a-ok" hidden></p>
+    </form>
+  </section>
+
+  <section id="v-resumen">
+    <div class="stats">
+      <div class="card stat hi"><div class="num" id="m-act">0</div><span>usuarios activos</span></div>
+      <div class="card stat w"><div class="num" id="m-soon">0</div><span>vencen en 7 días</span></div>
+      <div class="card stat b"><div class="num" id="m-exp">0</div><span>vencidos</span></div>
+      <div class="card stat"><div class="num" id="m-pau">0</div><span>pausados</span></div>
+    </div>
+    <div class="duo">
+      <div class="card"><h3>Encendido en usuarios activos</h3><div class="bars" id="c-svc"></div></div>
+      <div class="card"><h3>Altas por mes</h3><div class="cols" id="c-mes"></div></div>
+    </div>
+    <div class="card soon"><h3>Vencen en los próximos 14 días</h3><div id="soon"></div></div>
+    <p class="note">Prototipo con datos de ejemplo. Los cambios se guardan solo en este navegador.</p>
+  </section>
+
+  <section id="v-activos" hidden>
+    <div class="head"><h2>Usuarios activos</h2><span class="note" id="a-cnt"></span></div>
+    <div class="tools">
+      <label class="q">Buscar<input id="aq" type="search" placeholder="Nombre, Telegram o usuario M3U"></label>
+      <button class="pri" id="add2">Nuevo usuario</button>
+    </div>
+    <div class="sheet"><table id="alist"><thead class="hd"></thead><tbody id="arows"></tbody></table></div>
+    <div class="legend lg"></div>
+  </section>
+
+  <section id="v-usuarios" hidden>
+    <div class="tools">
+      <label class="q">Buscar<input id="q" type="search" placeholder="Nombre, Telegram, email, teléfono o M3U"></label>
+      <label>Estado<select id="fs">
+        <option value="">Todos</option><option value="activo">Activo</option><option value="porvencer">Por vencer</option><option value="vencido">Vencido</option><option value="pausado">Pausado</option>
+      </select></label>
+      <button class="pri" id="add">Nuevo usuario</button>
+      <button id="csv">Copiar CSV</button>
+    </div>
+    <div class="sheet"><table id="list"><thead class="hd"></thead><tbody id="rows"></tbody></table></div>
+    <div class="legend lg"></div>
+    <p class="count note" id="cnt"></p>
+  </section>
+</div></main>
+
+<dialog id="du"><form id="fu" method="dialog">
+  <h2 id="du-t">Nuevo usuario</h2>
+  <label>Nombre<input id="u-name" required></label>
+  <div class="g2">
+    <label>Email<input id="u-email" type="email"></label>
+    <label>Teléfono<input id="u-phone" type="tel"></label>
+  </div>
+  <div class="g2">
+    <label>Inicio<input id="u-start" type="date" required></label>
+    <label>Vencimiento<input id="u-end" type="date" required></label>
+  </div>
+  <div class="g2">
+    <label>Telegram<input id="u-tg" autocomplete="off" spellcheck="false" placeholder="@usuario"></label>
+    <label>Usuario M3U<input id="u-m3u" autocomplete="off" spellcheck="false" placeholder="Solo el usuario"></label>
+  </div>
+  <label>Estado<select id="u-paused"><option value="0">En curso</option><option value="1">Pausado</option></select></label>
+  <label>Notas<textarea id="u-notes"></textarea></label>
+  <p class="err" id="u-err" hidden></p>
+  <div class="dlg-foot">
+    <button type="button" class="danger del" id="u-del">Eliminar</button>
+    <button type="button" data-close>Cancelar</button>
+    <button type="submit" class="pri">Guardar</button>
+  </div>
+</form></dialog>
+
+<dialog id="dd"><form id="fd" method="dialog">
+  <h2>Agregar días</h2>
+  <p class="note" id="d-who" style="margin:0"></p>
+  <div class="presets" id="d-pre"></div>
+  <label>Días a agregar<input id="d-n" type="number" min="1" max="3650" required></label>
+  <p class="note" id="d-new" style="margin:0"></p>
+  <div class="dlg-foot">
+    <button type="button" data-close>Cancelar</button>
+    <button type="submit" class="pri">Agregar</button>
+  </div>
+</form></dialog>
+
+<div id="toast" hidden><span id="toast-m"></span><button class="small" id="toast-u">Deshacer</button></div>
+
+<script>
+{
+const KEY='panel-usuarios-v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=s=>Math.round((parse(s)-today())/864e5);
+const fmt=s=>parse(s).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
+const uid=()=>Math.random().toString(36).slice(2,10);
+const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const sampleM3u=(name,i)=>{const[a,b='']=plain(name).split(' ');return `${a}${b[0]||''}${pad(i+11)}`};
+
+/* Cada cuadrito: encendido = acceso activo; apagado = cortado en el M3U */
+/* YouTube lo tienen todos; el cuadrito ▶️ es solo "sin anuncios", que se enciende a quien lo paga */
+const FEATS=[{k:'tv',e:'📺',l:'TV'},{k:'mov',e:'🎬',l:'Películas'},{k:'ads',e:'▶️',l:'YouTube sin anuncios'}];
+const DEF={tv:true,mov:true,ads:false};
+const sampleFeats=i=>({tv:i%5!==3,mov:i%4!==1,ads:i%3===0});
+const sampleTg=name=>'@'+plain(name).replace(' ','_');
+
+function seed(){
+  const t=ymd(today());
+  const ppl=[
+    ['Lucía Fernández',-20,10],['Mateo Gómez',-28,2],['Valentina Ruiz',-200,165],['Santiago Díaz',-45,-15],
+    ['Camila Torres',-10,20],['Diego Herrera',-25,5],['Sofía Castro',-30,335],['Andrés Morales',-35,-5],
+    ['Isabella Vargas',-5,25],['Tomás Rojas',-60,-30],['Martina Silva',-27,3],['Joaquín Méndez',-100,265],
+    ['Emilia Ortiz',-15,15,1],['Benjamín Navarro',-80,-50],['Renata Peña',-3,27],['Lucas Romero',-120,12]
+  ];
+  return {users:ppl.map(([name,s,e,paused],i)=>({id:'u'+i,name,email:plain(name).replace(' ','.')+'@example.com',phone:`555-01${pad(i+10)}`,m3u:sampleM3u(name,i),tg:sampleTg(name),start:addDays(t,s),end:addDays(t,e),paused:!!paused,notes:'',created:addDays(t,s),...sampleFeats(i)}))};
+}
+
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db||!Array.isArray(db.users))db=seed();
+/* datos de versiones anteriores: sin planes y sin columnas de corte separadas */
+db.users.forEach(u=>{
+  const k=/^u(\d+)$/.exec(u.id);
+  if(!('m3u' in u))u.m3u=k?sampleM3u(u.name,+k[1]):'';
+  if(!('tv' in u))Object.assign(u,k?sampleFeats(+k[1]):DEF);
+  if(u.cutTv)u.tv=false;if(u.cutMov)u.mov=false;
+  if(!('tg' in u))u.tg=k?sampleTg(u.name):'';
+  delete u.cutTv;delete u.cutMov;delete u.plan;delete u.yt;
+});
+delete db.plans;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+save();
+
+const status=u=>u.paused?'pausado':diff(u.end)<0?'vencido':diff(u.end)<=7?'porvencer':'activo';
+const isActive=u=>/activo|porvencer/.test(status(u));
+const SL={activo:'Activo',porvencer:'Por vencer',vencido:'Vencido',pausado:'Pausado'};
+const pill=u=>{const s=status(u);return `<span class="pill st-${s}">${SL[s]}</span>`};
+const venceTxt=u=>{const d=diff(u.end);return d<0?`hace ${-d} d`:d===0?'hoy':`en ${d} d`};
+
+/* aviso + deshacer */
+let undo=null,tt;
+function toast(msg,prev){undo=prev;$('toast-m').textContent=msg;$('toast-u').hidden=!prev;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;undo=null},6000)}
+$('toast-u').onclick=()=>{if(undo){db=undo;save();render();}$('toast').hidden=true;undo=null};
+const snap=()=>JSON.parse(JSON.stringify(db));
+
+/* días: si ya venció se cuenta desde hoy, si no desde su vencimiento */
+const extended=(u,n)=>addDays(diff(u.end)<0?ymd(today()):u.end,n);
+function addTo(id,n){
+  const u=db.users.find(x=>x.id===id);if(!u||!(n>0))return;
+  const prev=snap();u.end=extended(u,n);u.paused=false;save();render();
+  toast(`+${n} días a ${u.name}: vence el ${fmt(u.end)}`,prev);
+}
+function toggle(id,k){
+  const u=db.users.find(x=>x.id===id);if(!u)return;
+  const prev=snap();u[k]=!u[k];save();render();
+  const f=FEATS.find(x=>x.k===k);
+  toast(`${f.e} ${f.l} ${u[k]?(k==='ads'?'activado':'encendido'):(k==='ads'?'desactivado':'cortado')} para ${u.name}`,prev);
+}
+
+/* hoja */
+const HEAD=`<tr><th class="n">#</th><th class="nm">Nombre</th><th>Vence</th><th class="num">Días</th><th class="c">Estado</th><th class="c">${FEATS.map(f=>f.e).join(' ')}</th><th>Renovar</th><th></th><th>Telegram</th><th>Usuario M3U</th></tr>`;
+const LEG=FEATS.map(f=>`<span><b>${f.e}</b> ${f.l}</span>`).join('')+'<span>Clic en un cuadrito para encender o apagar. 📺 y 🎬 apagados = cortados en el M3U. YouTube con anuncios lo tienen todos.</span>';
+document.querySelectorAll('.hd').forEach(h=>h.innerHTML=HEAD);
+document.querySelectorAll('.lg').forEach(h=>h.innerHTML=LEG);
+const tg=(u,f)=>`<button class="tg" aria-pressed="${!!u[f.k]}" data-tog="${esc(u.id)}" data-k="${f.k}" title="${f.l}: ${u[f.k]?'encendido':'apagado'}" aria-label="${f.l}"><span>${f.e}</span></button>`;
+function sheetRows(list,empty){
+  return list.map((u,i)=>{const d=diff(u.end);
+    return `<tr><td class="n">${i+1}</td><td class="nm" title="${esc(u.name)}">${esc(u.name)}</td><td>${esc(fmt(u.end))}</td><td class="num ${d<0?'b':d<=7?'w':''}">${d}</td><td class="c">${pill(u)}</td><td class="c"><span class="tgs">${FEATS.map(f=>tg(u,f)).join('')}</span></td><td class="acts"><button class="small pri" data-add30="${esc(u.id)}">+30 días</button><button class="small" data-addn="${esc(u.id)}">+ días</button></td><td class="acts"><button class="small" data-edit="${esc(u.id)}">Editar</button></td><td class="m3u">${esc(u.tg||'—')}</td><td class="m3u">${esc(u.m3u||'—')}</td></tr>`}).join('')||`<tr><td colspan="10" class="empty">${empty}</td></tr>`;
+}
+
+/* Resumen */
+function renderResumen(){
+  const st=db.users.map(status);
+  const n=k=>st.filter(s=>s===k).length;
+  $('m-act').textContent=n('activo')+n('porvencer');
+  $('m-soon').textContent=n('porvencer');
+  $('m-exp').textContent=n('vencido');
+  $('m-pau').textContent=n('pausado');
+  const act=db.users.filter(isActive),mx=Math.max(1,act.length);
+  $('c-svc').innerHTML=FEATS.map(f=>{const c=act.filter(u=>u[f.k]).length;return `<div class="bar" title="${f.l}"><span>${f.e}</span><i style="width:${c/mx*100}%"></i><b>${c} de ${act.length}</b></div>`}).join('');
+  const t=today();const months=[];
+  for(let k=5;k>=0;k--){const d=new Date(t.getFullYear(),t.getMonth()-k,1);months.push({y:d.getFullYear(),m:d.getMonth(),lab:d.toLocaleDateString('es',{month:'short'}),c:0})}
+  db.users.forEach(u=>{const d=parse(u.created||u.start);const m=months.find(x=>x.y===d.getFullYear()&&x.m===d.getMonth());if(m)m.c++});
+  const mm=Math.max(1,...months.map(x=>x.c));
+  $('c-mes').innerHTML=months.map((x,i)=>`<div class="${i===5?'now':''}"><b>${x.c}</b><i style="height:${Math.round(x.c/mm*70)}px"></i><span>${esc(x.lab)}</span></div>`).join('');
+  const soon=db.users.filter(u=>!u.paused&&diff(u.end)>=0&&diff(u.end)<=14).sort((a,b)=>a.end.localeCompare(b.end));
+  $('soon').innerHTML=soon.map(u=>`<div class="li"><strong>${esc(u.name)}</strong><span class="note">vence ${venceTxt(u)} · ${esc(fmt(u.end))}</span>${pill(u)}<span class="sp"><button class="small pri" data-add30="${esc(u.id)}">+30 días</button><button class="small" data-addn="${esc(u.id)}">+ días</button></span></div>`).join('')||'<div class="li note">Nadie vence en los próximos 14 días.</div>';
+}
+
+/* Activos y Todos */
+const ui={q:'',fs:'',aq:''};
+const actList=()=>{const q=plain(ui.aq.trim());return db.users.filter(u=>isActive(u)&&(!q||plain([u.name,u.m3u,u.tg].join(' ')).includes(q))).sort((a,b)=>a.end.localeCompare(b.end))};
+const filtered=()=>{const q=plain(ui.q.trim());return db.users.filter(u=>(!q||plain([u.name,u.email,u.phone,u.m3u,u.tg].join(' ')).includes(q))&&(!ui.fs||status(u)===ui.fs)).sort((a,b)=>a.end.localeCompare(b.end))};
+function renderActivos(){
+  $('aq').value=ui.aq;const list=actList();
+  $('arows').innerHTML=sheetRows(list,'No hay usuarios activos que coincidan.');
+  $('a-cnt').textContent=`${list.length} activos`;
+}
+function renderUsuarios(){
+  $('fs').value=ui.fs;$('q').value=ui.q;const list=filtered();
+  $('rows').innerHTML=sheetRows(list,'Ningún usuario coincide con la búsqueda.');
+  $('cnt').textContent=`${list.length} de ${db.users.length} usuarios`;
+}
+$('aq').oninput=e=>{ui.aq=e.target.value;renderActivos()};
+$('q').oninput=e=>{ui.q=e.target.value;renderUsuarios()};
+$('fs').onchange=e=>{ui.fs=e.target.value;renderUsuarios()};
+const rowsOut=list=>list.map(u=>({Nombre:u.name,Email:u.email,Teléfono:u.phone,Inicio:u.start,Vencimiento:u.end,'Días restantes':diff(u.end),Estado:SL[status(u)],...Object.fromEntries(FEATS.map(f=>[f.l,u[f.k]?'Sí':'No'])),Notas:u.notes,Telegram:u.tg,'Usuario M3U':u.m3u}));
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast('No se pudo copiar al portapapeles')}}
+$('csv').onclick=()=>{
+  const r=rowsOut(filtered());const h=Object.keys(r[0]||{Nombre:''});
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  copy([h.map(q).join(','),...r.map(o=>h.map(k=>q(o[k])).join(','))].join('\n'),`${r.length} filas copiadas como CSV`);
+};
+addEventListener('claude:export',e=>{e.detail.setRows('#list',rowsOut(filtered()));e.detail.setRows('#alist',rowsOut(actList()))});
+
+/* Agregar días */
+let addU=null;
+const PRE=[7,15,30,60,90];
+$('d-pre').innerHTML=PRE.map(n=>`<button type="button" class="small" data-pre="${n}">+${n}</button>`).join('');
+const preview=()=>{const n=parseInt($('d-n').value,10);$('d-new').textContent=addU&&n>0?`Nuevo vencimiento: ${fmt(extended(addU,n))}`:''};
+function openAdd(id){
+  addU=db.users.find(u=>u.id===id);if(!addU)return;
+  $('d-who').textContent=`${addU.name} · vence ${venceTxt(addU)} (${fmt(addU.end)})`;
+  $('d-n').value=30;preview();$('dd').showModal();$('d-n').select();
+}
+$('d-n').oninput=preview;
+$('fd').onsubmit=e=>{e.preventDefault();const n=parseInt($('d-n').value,10);if(!(n>0))return;$('dd').close();addTo(addU.id,n)};
+
+/* Diálogo usuario */
+let editU=null;
+function openUser(id){
+  editU=id?db.users.find(u=>u.id===id):null;
+  $('du-t').textContent=editU?'Editar usuario':'Nuevo usuario';
+  const t=ymd(today());
+  const u=editU||{name:'',email:'',phone:'',m3u:'',tg:'',start:t,end:addDays(t,30),paused:false,notes:''};
+  $('u-name').value=u.name;$('u-email').value=u.email;$('u-phone').value=u.phone;$('u-m3u').value=u.m3u||'';$('u-tg').value=u.tg||'';
+  $('u-start').value=u.start;$('u-end').value=u.end;$('u-paused').value=u.paused?'1':'0';$('u-notes').value=u.notes;
+  $('u-del').hidden=!editU;$('u-err').hidden=true;
+  $('du').showModal();
+}
+/* si pegan la URL M3U completa, se guarda solo el usuario */
+function m3uUser(raw){
+  const s=raw.trim();if(!s)return {v:''};
+  const m=/[?&]username=([^&#\s]+)/i.exec(s);
+  if(m){try{return {v:decodeURIComponent(m[1])}}catch(e){return {v:m[1]}}}
+  if(/:\/\/|\s/.test(s))return {err:'En Usuario M3U escribe solo el usuario, no la URL.'};
+  return {v:s};
+}
+const tgUser=s=>{s=s.trim().replace(/^https?:\/\/t\.me\//i,'').replace(/^@+/,'');return s?'@'+s:''};
+const dupErr=(v,self)=>db.users.some(u=>v.m3u&&(u.m3u||'').toLowerCase()===v.m3u.toLowerCase()&&u!==self)?'Ese usuario M3U ya está asignado a otra persona.':db.users.some(u=>v.tg&&(u.tg||'').toLowerCase()===v.tg.toLowerCase()&&u!==self)?'Ese Telegram ya está registrado en otro usuario.':'';
+
+/* Activar: formulario rápido */
+const af={tv:true,mov:true,ads:false};
+const afTgs=()=>{$('a-tgs').innerHTML=FEATS.map(f=>`<button type="button" class="tg" aria-pressed="${af[f.k]}" data-af="${f.k}" aria-label="${f.l}" title="${f.l}"><span>${f.e}</span></button><span class="note">${f.l}</span>`).join('')};
+$('a-pre').innerHTML=[30,60,90,180,365].map(n=>`<button type="button" class="small" data-apre="${n}">${n}</button>`).join('');
+const afPrev=()=>{const n=parseInt($('a-days').value,10);$('a-end').textContent=n>0?`Quedará activo hasta el ${fmt(addDays(ymd(today()),n))}`:''};
+function afReset(){['a-name','a-tg','a-m3u','a-notes'].forEach(i=>$(i).value='');$('a-days').value=30;Object.assign(af,{tv:true,mov:true,ads:false});afTgs();afPrev();$('a-err').hidden=true}
+$('a-days').oninput=afPrev;
+$('fa').onsubmit=e=>{
+  e.preventDefault();
+  const m=m3uUser($('a-m3u').value),n=parseInt($('a-days').value,10),t=ymd(today());
+  const v={name:$('a-name').value.trim(),tg:tgUser($('a-tg').value),m3u:m.v||'',notes:$('a-notes').value.trim()};
+  const err=!v.name?'Escribe un nombre.':m.err?m.err:!(n>0)?'Escribe cuántos días.':dupErr(v,null);
+  if(err){$('a-err').textContent=err;$('a-err').hidden=false;return}
+  const prev=snap();
+  const u={id:uid(),email:'',phone:'',created:t,start:t,end:addDays(t,n),paused:false,...af,...v};
+  db.users.push(u);save();render();afReset();
+  $('a-ok').textContent=`✅ ${u.name} activado por ${n} días, hasta el ${fmt(u.end)}.`;$('a-ok').hidden=false;
+  toast(`${u.name} activado`,prev);$('a-name').focus();
+};
+afTgs();afPrev();
+
+$('fu').onsubmit=e=>{
+  e.preventDefault();
+  const m=m3uUser($('u-m3u').value);
+  const v={name:$('u-name').value.trim(),email:$('u-email').value.trim(),phone:$('u-phone').value.trim(),tg:tgUser($('u-tg').value),m3u:m.v||'',start:$('u-start').value,end:$('u-end').value,paused:$('u-paused').value==='1',notes:$('u-notes').value.trim()};
+  const err=!v.name?'Escribe un nombre.':m.err?m.err:!v.start||!v.end?'Completa las fechas.':v.end<v.start?'El vencimiento no puede ser antes del inicio.':db.users.some(u=>v.email&&(u.email||'').toLowerCase()===v.email.toLowerCase()&&u!==editU)?'Ya existe un usuario con ese email.':dupErr(v,editU);
+  if(err){$('u-err').textContent=err;$('u-err').hidden=false;return}
+  const prev=snap();
+  if(editU)Object.assign(editU,v);else db.users.push({id:uid(),created:ymd(today()),...DEF,...v});
+  save();$('du').close();render();toast(editU?'Usuario actualizado':'Usuario creado',prev);
+};
+$('u-del').onclick=()=>{const prev=snap();db.users=db.users.filter(u=>u!==editU);save();$('du').close();render();toast(`${editU.name} eliminado`,prev)};
+$('add').onclick=()=>openUser();
+$('add2').onclick=()=>openUser();
+
+/* clics y navegación */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tog)toggle(b.dataset.tog,b.dataset.k);
+  else if(b.dataset.af){af[b.dataset.af]=!af[b.dataset.af];afTgs()}
+  else if(b.dataset.apre){$('a-days').value=b.dataset.apre;afPrev()}
+  else if(b.dataset.add30)addTo(b.dataset.add30,30);
+  else if(b.dataset.addn)openAdd(b.dataset.addn);
+  else if(b.dataset.pre){$('d-n').value=b.dataset.pre;preview()}
+  else if(b.dataset.edit)openUser(b.dataset.edit);
+  else if(b.hasAttribute('data-close'))b.closest('dialog').close();
+});
+const views=['activar','resumen','activos','usuarios'];
+function route(){
+  const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'resumen';
+  views.forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  render();
+}
+function render(){renderResumen();renderActivos();renderUsuarios()}
+addEventListener('hashchange',route);
+/* lo escrito en el formulario Activar sobrevive a una recarga de la página */
+const AF=['a-name','a-tg','a-m3u','a-days','a-notes'];
+window.claude?.hot?.snapshot?.(()=>({...ui,af:{...af},form:Object.fromEntries(AF.map(i=>[i,$(i).value]))}));
+const start=d=>{d=d||{};const{af:a,form:f,...rest}=d;Object.assign(ui,rest);if(a)Object.assign(af,a);if(f)AF.forEach(i=>{if(f[i]!=null)$(i).value=f[i]});afTgs();afPrev();route()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
